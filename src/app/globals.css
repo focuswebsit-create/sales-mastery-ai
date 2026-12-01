@@ -1,26 +1,108 @@
 @import "tailwindcss";
+@import "@fontsource-variable/rubik";
+@import "@fontsource/assistant/400.css";
+@import "@fontsource/assistant/600.css";
+@import "@fontsource/assistant/700.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Sales Mastery AI — Design tokens
+  Ultramarine = action. Signal scale (coral → amber → teal) = how a conversation is going.
+  The signal scale is the product's one bold visual idea: trust meter, score dial, trust curve.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f4f5fa;
+  --surface: #ffffff;
+  --surface-2: #eceef6;
+  --ink: #161a33;
+  --muted: #565c76;
+  --line: #dfe2ee;
+  --primary: #3434d1;
+  --primary-ink: #ffffff;
+  --primary-soft: #e6e6fb;
+  --sig-low: #d93f45;
+  --sig-mid: #c97a0a;
+  --sig-high: #0d8a7c;
+  --sig-low-soft: #fde8e8;
+  --sig-mid-soft: #fdf1dc;
+  --sig-high-soft: #dcf4f0;
+  --focus: #3434d1;
+  --shadow: 0 1px 2px rgb(22 26 51 / 0.06), 0 8px 24px -12px rgb(22 26 51 / 0.12);
+}
+
+.dark {
+  --bg: #0d1024;
+  --surface: #151933;
+  --surface-2: #1d2242;
+  --ink: #eceef8;
+  --muted: #a2a8c4;
+  --line: #2b3154;
+  --primary: #8585ff;
+  --primary-ink: #0d1024;
+  --primary-soft: #262a5c;
+  --sig-low: #ff7b80;
+  --sig-mid: #f3b44a;
+  --sig-high: #3fd3bf;
+  --sig-low-soft: #3a1c26;
+  --sig-mid-soft: #3a2e16;
+  --sig-high-soft: #12352f;
+  --focus: #a5a5ff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 30px -14px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-sig-low: var(--sig-low);
+  --color-sig-mid: var(--sig-mid);
+  --color-sig-high: var(--sig-high);
+  --color-sig-low-soft: var(--sig-low-soft);
+  --color-sig-mid-soft: var(--sig-mid-soft);
+  --color-sig-high-soft: var(--sig-high-soft);
+  --font-sans: "Assistant", "Rubik Variable", system-ui, sans-serif;
+  --font-display: "Rubik Variable", "Assistant", system-ui, sans-serif;
+  --shadow-panel: var(--shadow);
+  --radius-panel: 18px;
+  --radius-control: 10px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+html { background: var(--bg); color-scheme: light; }
+html.dark { color-scheme: dark; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
+
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.25; letter-spacing: -0.01em; }
+
+.num { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+::selection { background: var(--primary-soft); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pulse-dot { 0%, 80%, 100% { opacity: .25 } 40% { opacity: 1 } }
+.anim-rise { animation: rise .28s cubic-bezier(.2,.7,.2,1) both; }
+.typing span { animation: pulse-dot 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: .15s; }
+.typing span:nth-child(3) { animation-delay: .3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+.scrollbar-thin { scrollbar-width: thin; }
