@@ -30,7 +30,7 @@ export default async function TrackPage({ params }: { params: Promise<{ id: stri
           {mods.map((m, i) => (
             <li key={i}>
               <Link href={m.href} className="flex items-center gap-4 px-5 py-4 hover:bg-surface-2">
-                <span className={m.done ? "text-sig-high" : i === nextIdx ? "text-primary" : "text-muted"}>{m.done ? <CheckCircle2 size={22} aria-label="הושלם" /> : <Circle size={22} aria-label="טרם הושלם" />}</span>
+                <span className={m.done ? "text-sig-high-ink" : i === nextIdx ? "text-primary" : "text-muted"}>{m.done ? <CheckCircle2 size={22} aria-label="הושלם" /> : <Circle size={22} aria-label="טרם הושלם" />}</span>
                 <span className="num text-muted w-5">{i + 1}</span>
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold">{m.title} <span className="text-[13px] text-muted font-normal">· {KIND[m.kind]}</span></div>

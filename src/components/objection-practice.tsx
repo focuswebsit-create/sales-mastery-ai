@@ -26,13 +26,13 @@ export function ObjectionPractice({ objectionId }: { objectionId: string }) {
           </div>
           {fb.good!.length > 0 && (
             <div className="mt-4">
-              <div className="text-sm font-semibold text-sig-high">מה עבד</div>
+              <div className="text-sm font-semibold text-sig-high-ink">מה עבד</div>
               <ul className="mt-1 space-y-1 text-[14px]">{fb.good!.map((g, i) => <li key={i}>{g}</li>)}</ul>
             </div>
           )}
           {fb.improve!.length > 0 && (
             <div className="mt-3">
-              <div className="text-sm font-semibold text-sig-mid">מה לשפר</div>
+              <div className="text-sm font-semibold text-sig-mid-ink">מה לשפר</div>
               <ul className="mt-1 space-y-1 text-[14px]">{fb.improve!.map((g, i) => <li key={i}>{g}</li>)}</ul>
             </div>
           )}

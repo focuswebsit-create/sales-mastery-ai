@@ -33,7 +33,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader title="הגדרות חברה" sub={isAdmin ? "המידע כאן מתאים את הסימולטור, התסריטים והמאמן למוצרים ולתהליך המכירה שלכם." : "צפייה בלבד. רק מנהל חברה יכול לערוך."} />
       {sp.welcome && <p role="status" className="mb-5 bg-primary-soft rounded-[12px] px-4 py-3 text-[15px]"><b>החשבון נוצר.</b> ספרו לנו על המוצרים ועל תהליך המכירה, ואחר כך הזמינו את הצוות בעמוד ״צוות ועובדים״.</p>}
-      <div className="grid lg:grid-cols-[1fr_360px] gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-5 items-start">
         <Panel>
           <PanelHeader title="פרופיל החברה" />
           <div className="px-5 pb-5"><CompanyForm org={d.org} readOnly={!isAdmin} /></div>
@@ -60,7 +60,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <PanelHeader title="פרטיות ומחיקת הקלטות" />
             <div className="px-5 pb-5 text-[14px] space-y-3">
               <p>קובצי אודיו לא נשמרים אף פעם: הם מתומללים ונמחקים מהזיכרון. נשמרים רק התמלול והניתוח ({d.calls} ניתוחים כרגע).</p>
-              {sp.purged !== undefined && <p role="status" className="text-sig-high font-semibold">נמחקו {sp.purged} ניתוחים.</p>}
+              {sp.purged !== undefined && <p role="status" className="text-sig-high-ink font-semibold">נמחקו {sp.purged} ניתוחים.</p>}
               {isAdmin && (
                 <form action={purgeRecordings} className="flex items-end gap-2">
                   <div className="flex-1">

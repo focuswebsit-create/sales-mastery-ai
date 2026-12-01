@@ -13,7 +13,7 @@ export default async function AnalysisPage() {
   return (
     <>
       <PageHeader title="ניתוח שיחות אמיתיות" sub="מעלים הקלטה או מדביקים תמלול של שיחה, ומקבלים ניתוח: יחס דיבור, התנגדויות, שאלות שלא נשאלו, ניסוחים לשיפור ומשימות אימון." />
-      <div className="grid lg:grid-cols-[1fr_360px] gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-5 items-start">
         <Panel className="p-5 sm:p-6">
           <AnalysisForm sttOn={sttEnabled()} />
         </Panel>

@@ -66,9 +66,9 @@ type Tone = "neutral" | "primary" | "low" | "mid" | "high";
 const toneCls: Record<Tone, string> = {
   neutral: "bg-surface-2 text-muted",
   primary: "bg-primary-soft text-primary",
-  low: "bg-sig-low-soft text-sig-low",
-  mid: "bg-sig-mid-soft text-sig-mid",
-  high: "bg-sig-high-soft text-sig-high",
+  low: "bg-sig-low-soft text-sig-low-ink",
+  mid: "bg-sig-mid-soft text-sig-mid-ink",
+  high: "bg-sig-high-soft text-sig-high-ink",
 };
 export function Badge({ tone = "neutral", className, ...p }: ComponentProps<"span"> & { tone?: Tone }) {
   return <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-semibold", toneCls[tone], className)} {...p} />;
@@ -76,6 +76,13 @@ export function Badge({ tone = "neutral", className, ...p }: ComponentProps<"spa
 
 export const toneOf = (score: number): Tone => (score >= 75 ? "high" : score >= 50 ? "mid" : "low");
 export const colorOf = (score: number) => (score >= 75 ? "var(--sig-high)" : score >= 50 ? "var(--sig-mid)" : "var(--sig-low)");
+/** Text-safe (WCAG AA) variant of the signal color. */
+export const inkOf = (score: number) => (score >= 75 ? "var(--sig-high-ink)" : score >= 50 ? "var(--sig-mid-ink)" : "var(--sig-low-ink)");
+
+/** Isolates a numeric expression so it renders left-to-right inside Hebrew text. */
+export function Num({ children, className }: { children: ReactNode; className?: string }) {
+  return <bdi dir="ltr" className={cn("num", className)}>{children}</bdi>;
+}
 
 const field =
   "w-full rounded-[var(--radius-control)] border border-line bg-surface px-3 text-[15px] text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25";
@@ -124,7 +131,7 @@ export function ScoreDial({ score, size = 132, label = "ציון", stroke = 10 }
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
-          <div className="num font-semibold leading-none" style={{ fontSize: size * 0.3 }}>{v}</div>
+          <div className="num font-semibold leading-none text-ink" style={{ fontSize: size * 0.3 }}>{v}</div>
           <div className="text-muted text-[13px] mt-1">{label}</div>
         </div>
       </div>
@@ -163,5 +170,5 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 
 export function FormError({ msg }: { msg?: string | null }) {
   if (!msg) return null;
-  return <p role="alert" className="text-sm text-sig-low font-semibold mt-2">{msg}</p>;
+  return <p role="alert" className="text-sm text-sig-low-ink font-semibold mt-2">{msg}</p>;
 }

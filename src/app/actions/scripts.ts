@@ -69,6 +69,7 @@ export async function generateScript(_: GenState, fd: FormData): Promise<GenStat
 export async function deleteScript(fd: FormData) {
   const s = await requireUser();
   const id = String(fd.get("id"));
+  if (!/^[0-9a-f-]{36}$/i.test(id)) redirect("/scripts");
   await asUser(s, (q) => isManager(s.role)
     ? q("delete from custom_scripts where id = $1", [id])
     : q("delete from custom_scripts where id = $1 and created_by = $2", [id, s.userId]));
@@ -78,7 +79,12 @@ export async function deleteScript(fd: FormData) {
 
 export async function scriptCompleted(scriptId: string) {
   const s = await requireUser();
+  const id = String(scriptId ?? "");
+  const builtIn = SCRIPTS.some((x) => x.id === id);
+  const customId = id.startsWith("c-") ? id.slice(2) : "";
+  if (!builtIn && !/^[0-9a-f-]{36}$/i.test(customId)) return;
   await asUser(s, async (q) => {
+    if (!builtIn && !(await q("select 1 from custom_scripts where id = $1", [customId])).length) return; // RLS limits to own org
     await awardXp(q, s.orgId!, s.userId, 5, "תרגול תסריט");
     await q("insert into audit_log (org_id, user_id, action, entity) values ($1,$2,'script.complete',$3)", [s.orgId, s.userId, scriptId.slice(0, 80)]);
     await completeAssignments(q, s.userId, "script", scriptId);

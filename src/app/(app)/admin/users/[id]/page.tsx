@@ -41,9 +41,9 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
   return (
     <>
       <PageHeader title={u.name} sub={<span dir="ltr">{u.email}</span>} action={<Link href="/admin" className="text-sm text-primary font-semibold">חזרה לצוות</Link>} />
-      {sp.saved && <p role="status" className="mb-4 text-sm text-sig-high font-semibold">השינויים נשמרו</p>}
-      {sp.err === "self" && <p role="alert" className="mb-4 text-sm text-sig-low font-semibold">אי אפשר לשנות את התפקיד שלך או להשבית את עצמך.</p>}
-      <div className="grid lg:grid-cols-3 gap-5">
+      {sp.saved && <p role="status" className="mb-4 text-sm text-sig-high-ink font-semibold">השינויים נשמרו</p>}
+      {sp.err === "self" && <p role="alert" className="mb-4 text-sm text-sig-low-ink font-semibold">אי אפשר לשנות את התפקיד שלך או להשבית את עצמך.</p>}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <Panel className="p-5">
           <div className="grid grid-cols-2 gap-4">
             <Stat label="רמה" value={levelOf(u.xp).level} hint={levelOf(u.xp).name} />

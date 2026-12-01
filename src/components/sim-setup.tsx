@@ -28,7 +28,7 @@ export function SimSetup({
   const sel = personas.find((p) => p.id === persona);
 
   return (
-    <form action={startSimulation} className="grid lg:grid-cols-[1fr_340px] gap-5 items-start">
+    <form action={startSimulation} className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
       <input type="hidden" name="persona" value={persona} />
       <input type="hidden" name="difficulty" value={difficulty} />
       <input type="hidden" name="mode" value={mode} />
@@ -36,7 +36,7 @@ export function SimSetup({
 
       <Panel className="p-5">
         <h2 className="font-semibold text-[17px] mb-3" id="persona-label">סוג הלקוח</h2>
-        <div role="radiogroup" aria-labelledby="persona-label" className="grid sm:grid-cols-2 gap-2">
+        <div role="radiogroup" aria-labelledby="persona-label" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {personas.map((p) => (
             <button type="button" role="radio" aria-checked={persona === p.id} key={p.id} onClick={() => setPersona(p.id)}
               className={cn("text-start rounded-[12px] border px-3.5 py-3 transition-colors",
@@ -63,7 +63,7 @@ export function SimSetup({
         </div>
         <p className="text-[13px] text-muted mt-2">{DIFF[difficulty - 1].note}</p>
 
-        <div className="grid sm:grid-cols-2 gap-4 mt-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-7">
           <div>
             <Label htmlFor="industry">ענף</Label>
             <Select id="industry" name="industry" value={industry} onChange={(e) => { setIndustry(e.target.value); setProduct(productDefaults[e.target.value] ?? ""); }}>

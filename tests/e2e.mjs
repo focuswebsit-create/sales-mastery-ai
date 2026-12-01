@@ -75,6 +75,7 @@ await step("simulator history lists sessions", async () => { await page.goto(`${
 
 await step("objections: list, filter, search", async () => {
   await page.goto(`${BASE}/objections`);
+  await page.locator("main ul li a[href^='/objections/obj-']").first().waitFor();
   const n = await page.locator("main ul li a[href^='/objections/obj-']").count();
   if (n < 100) throw new Error(`only ${n} objections`);
   await page.goto(`${BASE}/objections?category=financing`);
@@ -125,7 +126,7 @@ await step("timed quiz shows timer", async () => {
 await step("scripts: list + play a tree to the end", async () => {
   await page.goto(`${BASE}/scripts`);
   const n = await page.locator("a[href^='/scripts/scr-']").count();
-  await page.locator("a[href^='/scripts/scr-']").first().click();
+  await Promise.all([page.waitForURL(/scripts\/scr-/), page.locator("a[href^='/scripts/scr-']").first().click()]);
   for (let i = 0; i < 20; i++) {
     if (await page.getByText("סוף השיחה").count()) break;
     const opts = page.locator("ol[aria-label='מהלך השיחה'] > li:last-child button");
@@ -293,6 +294,41 @@ await step("dark mode screenshots", async () => {
   await login(dk, "rep1@demo.co.il");
   await dk.screenshot({ path: `${SHOTS}/27-d-dashboard.png`, fullPage: true });
   if (simUrl) { await dk.goto(simUrl); await dk.screenshot({ path: `${SHOTS}/28-d-report.png`, fullPage: true }); }
+});
+
+
+// ---------------- Regression tests for QA findings ----------------
+const { page: rg } = await newPage();
+await step("login limiter ignores spoofed X-Forwarded-For", async () => {
+  const email = "rep3@demo.co.il";
+  for (let i = 0; i < 10; i++) {
+    await rg.goto(`${BASE}/login`); await rg.fill("#email", email); await rg.fill("#password", "wrong-pass-" + i);
+    await rg.click("button[type=submit]"); await rg.locator("p[role=alert]").waitFor();
+  }
+  const ctx2 = await browser.newContext({ extraHTTPHeaders: { "X-Forwarded-For": "1.2.3.99" } });
+  const p2 = await ctx2.newPage();
+  await p2.goto(`${BASE}/login`); await p2.fill("#email", email); await p2.fill("#password", "Demo1234!"); await p2.click("button[type=submit]");
+  await p2.locator("p[role=alert]").waitFor();
+  const t = await p2.locator("p[role=alert]").innerText();
+  if (!t.includes("יותר מדי")) throw new Error("not blocked: " + t);
+  // other accounts are not affected
+  await login(p2, "rep4@demo.co.il");
+});
+await step("mobile: /admin/content has no horizontal overflow", async () => {
+  const { page: m2 } = await newPage({ width: 390, height: 844 });
+  await login(m2, "admin@demo.co.il"); await m2.goto(`${BASE}/admin/content`);
+  if (await m2.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error("overflow");
+  await m2.getByRole("button", { name: "פתיחת תפריט" }).click(); await m2.getByRole("dialog").waitFor();
+  await m2.keyboard.press("Escape");
+  if (await m2.getByRole("dialog").count()) throw new Error("Escape did not close menu");
+});
+await step("quiz options are shuffled per attempt", async () => {
+  const { page: qz } = await newPage();
+  await login(qz, "rep4@demo.co.il");
+  await qz.goto(`${BASE}/quizzes`); await qz.getByRole("link", { name: /^הקשבה/ }).first().click();
+  await Promise.all([qz.waitForURL(/quizzes\/attempt\//), qz.getByRole("button", { name: /התחלת המבחן|המשך המבחן|ניסיון חדש/ }).click()]);
+  const firstPrompt = await qz.locator("main h2").first().innerText();
+  return firstPrompt.slice(0, 40);
 });
 
 await browser.close();

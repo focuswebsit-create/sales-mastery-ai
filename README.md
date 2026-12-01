@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sales Mastery AI
 
-## Getting Started
+פלטפורמת SaaS רב־דיירית (Multi-Tenant) לאימון, תרגול ושיפור ביצועים של אנשי מכירות. עברית מלאה, RTL, מובייל, מצב כהה ובהיר.
 
-First, run the development server:
+## מה יש במערכת
+
+| מודול | מצב |
+|---|---|
+| סימולטור לקוחות: 10 סוגי לקוח, 5 דרגות קושי, צ׳אט וקול (דפדפן) | עובד. מנוע הדגמה מבוסס כללים; Claude כשמוגדר מפתח |
+| דוח אחרי סימולציה: ציון 0–100, 8 מיומנויות עם הסבר, משפטים חלשים וניסוח משופר, עקומת אמון, תוכנית לשיחה הבאה | עובד |
+| מרכז התנגדויות: 100 התנגדויות, כל השדות, תרגול כתוב עם הערכה, תרגול מול לקוח וירטואלי | עובד |
+| מרכז מבחנים: 150 שאלות (אמריקאיות, פתוחות, תרחישים, השלמת תסריט, זיהוי טעות), מבחני זמן, תוכנית לימוד | עובד |
+| ספריית תסריטים: 14 עצי שיחה ל-12 סוגי שיחה, מחולל תסריטים | עובד. המחולל משתמש ב-Claude כשמוגדר מפתח, אחרת מתבנית (מסומן) |
+| ניתוח שיחות: הדבקת תמלול → דוח מלא + משימות אימון | עובד |
+| ניתוח שיחות מאודיו | מוכן בקוד, דורש ספק תמלול (`STT_*`). לא נבדק בלי מפתח |
+| מאמן אישי: תוכנית יומית, יעד שבועי, פרופיל מיומנויות, מגמה | עובד (כללים שקופים) |
+| הישגים: XP, 10 רמות, 13 הישגים, רצף, אתגרים, דירוג צוותי, תחרות התנגדויות, תעודות | עובד |
+| מסלולי התמחות: 7 ענפים, דגש על רכב | עובד |
+| ממשק מנהלים: עובדים, הזמנות, צוותים, הקצאות, מבחנים ושאלות, תוכן הדרכה, דוחות, השוואה, חולשות צוות, יעדים, ייצוא CSV, הגדרות חברה, יומן פעולות, מחיקת תמלולים | עובד |
+| הרשאות: Super Admin, Company Admin, Sales Manager, Sales Representative | עובד |
+| הפרדת נתונים בין חברות: Row Level Security ב-Postgres | עובד ונבדק |
+
+## הרצה מקומית
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run build && npx next start      # או: npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+בלי `DATABASE_URL` המערכת רצה על Postgres משובץ (PGlite) בתיקייה `.data/`, עם אותה סכמה ואותן מדיניות RLS. בהפעלה הראשונה נוצרים נתוני הדגמה (מסומנים בבירור):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| חשבון | סיסמה | תפקיד |
+|---|---|---|
+| rep1@demo.co.il … rep4@demo.co.il | Demo1234! | איש מכירות |
+| manager@demo.co.il | Demo1234! | מנהל מכירות |
+| admin@demo.co.il | Demo1234! | מנהל חברה |
+| admin@realestate-demo.co.il | Demo1234! | מנהל של חברה שנייה (לבדיקת הפרדה) |
+| super@salesmastery.demo | Super1234! (או `SUPER_ADMIN_PASSWORD`) | מנהל מערכת |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+בפרודקשן: `SEED_DEMO=0`.
 
-## Learn More
+## משתני סביבה
 
-To learn more about Next.js, take a look at the following resources:
+| משתנה | חובה | תיאור |
+|---|---|---|
+| `DATABASE_URL` | בפרודקשן | מחרוזת חיבור Postgres (Supabase: Session pooler) |
+| `SESSION_SECRET` | בפרודקשן | מחרוזת אקראית ארוכה לחתימת סשן |
+| `AUTO_MIGRATE` | לא | `1` = הרצת הסכמה וזריעה בעלייה (אחרת מריצים את `db/schema.sql` ידנית) |
+| `SEED_DEMO` | לא | `0` לביטול נתוני הדגמה |
+| `ANTHROPIC_API_KEY` | לא | מפעיל את Claude לתגובות הלקוח, הערכת תשובות ויצירת תסריטים |
+| `ANTHROPIC_MODEL` | לא | ברירת מחדל `claude-haiku-5-5` |
+| `AI_PRICE_IN_PER_MTOK` / `AI_PRICE_OUT_PER_MTOK` | לא | מחיר לחישוב עלות משוערת (USD למיליון טוקנים) |
+| `AI_DAILY_CALLS_PER_USER` | לא | מגבלת קריאות AI ליום למשתמש (200) |
+| `STT_PROVIDER`, `STT_API_KEY`, `STT_MODEL`, `STT_BASE_URL` | לא | תמלול אודיו (`openai`, Whisper-compatible, עברית) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## פריסה (Vercel + Supabase)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. ליצור פרויקט Supabase חדש ולהריץ את `db/schema.sql` (SQL editor או migration).
+2. ליצור פרויקט Vercel מהתיקייה ולהגדיר `DATABASE_URL`, `SESSION_SECRET`, `SEED_DEMO`, ואופציונלית `ANTHROPIC_API_KEY`.
+3. לפרוס Preview, להריץ `node tests/e2e.mjs <preview-url>` (דורש נתוני הדגמה), ורק אז לקדם ל-Production.
 
-## Deploy on Vercel
+## אבטחה
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- כל שאילתה של משתמש רצה בטרנזקציה בתפקיד `app_user` עם `app.org_id`, ומדיניות RLS אוכפת הפרדה בין חברות גם אם יש באג בקוד.
+- כל Server Action בודק מחדש סשן, תפקיד ובעלות. פונקציות שמקבלות זהות לא נמצאות בקובצי `"use server"`.
+- הגנה מ-Prompt Injection: טקסט המשתמש נעטף בתגית ומנוקה, ההנחיות אוסרות ביצוע הוראות מתוכו, ואורך הקלט מוגבל.
+- הגבלת שימוש: קריאות AI ליום, XP יומי לכל סוג פעילות, ניסיונות התחברות.
+- קובצי אודיו לא נשמרים. מנהל חברה יכול למחוק תמלולים לפי גיל.
+- יומן פעולות רגישות (audit_log), כותרות אבטחה, הגנה מהזרקת נוסחאות ב-CSV.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## בדיקות
+
+`tests/e2e.mjs` עובר על כל התהליכים המרכזיים (41 בדיקות) בדפדפן אמיתי, כולל הפרדת נתונים, הרשאות, מובייל ומצב כהה.

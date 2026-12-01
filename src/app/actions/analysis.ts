@@ -26,6 +26,7 @@ export async function analyzeTranscript(_: AnalysisState, fd: FormData): Promise
 export async function deleteAnalysis(fd: FormData) {
   const s = await requireUser();
   const id = String(fd.get("id"));
+  if (!/^[0-9a-f-]{36}$/i.test(id)) redirect("/analysis");
   await asUser(s, (q) => q("delete from call_analyses where id = $1 and user_id = $2", [id, s.userId]));
   await audit(s, "call_analysis.delete", "call_analysis", { id });
   redirect("/analysis");

@@ -1,4 +1,4 @@
-import { requireUser, asUser } from "@/lib/auth";
+import { requireUser, asUser, isManager } from "@/lib/auth";
 import { PageHeader, LinkButton, DemoNotice } from "@/components/ui";
 import { SimSetup } from "@/components/sim-setup";
 import { PERSONAS, DEFAULT_PRODUCT } from "@/lib/sim/personas";
@@ -24,8 +24,8 @@ export default async function SimulatorPage({ searchParams }: { searchParams: Pr
       {!aiEnabled() && (
         <div className="mb-5">
           <DemoNotice>
-            <b>מנוע הדגמה פעיל.</b> הלקוח מגיב לפי מנוע כללים שמזהה שאלות פתוחות, אמפתיה, ערך, לחץ וניסיונות סגירה. הוא לא מבין ניסוחים חופשיים כמו מודל שפה.
-            הוספת <code dir="ltr">ANTHROPIC_API_KEY</code> מעבירה את תגובות הלקוח ל-Claude.
+            <b>מצב הדגמה.</b> הלקוח מגיב לפי כללים שמזהים שאלות פתוחות, אמפתיה, ערך, לחץ וניסיונות סגירה, ולא מבין ניסוחים חופשיים כמו מודל שפה.
+            {isManager(s.role) && <> כדי לחבר את Claude צריך להגדיר <code dir="ltr">ANTHROPIC_API_KEY</code> בסביבת השרת.</>}
           </DemoNotice>
         </div>
       )}

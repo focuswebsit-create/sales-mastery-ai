@@ -3,7 +3,7 @@ import { requireRole, asUser, MANAGER_ROLES, ROLE_LABEL, type Role } from "@/lib
 import { OBJECTIONS, SCRIPTS } from "@/content";
 import { PERSONAS } from "@/lib/sim/personas";
 import { PageHeader, Panel, PanelHeader, Badge, toneOf, Button, Input, Empty } from "@/components/ui";
-import { InviteForm, AssignForm } from "@/components/admin-forms";
+import { InviteForm, AssignForm, CopyLink } from "@/components/admin-forms";
 import { revokeInvite, createTeam, deleteAssignment } from "@/app/actions/admin";
 
 export const metadata = { title: "צוות ועובדים" };
@@ -34,7 +34,7 @@ export default async function AdminHome() {
         <PanelHeader title="עובדים" sub="לחצו על עובד לפרטים, שינוי תפקיד או השבתה" />
         <div className="overflow-x-auto">
           <table className="w-full text-[15px] min-w-[720px]">
-            <thead className="text-[13px] text-muted text-start border-y border-line bg-surface-2/50">
+            <thead className="text-[13px] text-ink/80 text-start border-y border-line bg-surface-2">
               <tr>
                 <th className="text-start font-semibold px-5 py-2.5">שם</th>
                 <th className="text-start font-semibold px-3">תפקיד</th>
@@ -64,7 +64,7 @@ export default async function AdminHome() {
         </div>
       </Panel>
 
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Panel>
           <PanelHeader title="הקצאת אימון" sub="המשימה תופיע ללוח הבקרה של העובד ותסומן כבוצעה אוטומטית" />
           <div className="px-5 pb-5">
@@ -88,7 +88,10 @@ export default async function AdminHome() {
                 {d.invites.map((i) => (
                   <li key={i.id} className="flex items-center justify-between gap-3 px-5 py-2.5 text-[14px]">
                     <span><span dir="ltr">{i.email}</span> <span className="text-muted">· {ROLE_LABEL[i.role]} · בתוקף עד {new Date(i.expires_at).toLocaleDateString("he-IL")}</span></span>
+                    <span className="flex gap-1">
+                    <CopyLink path={`/invite/${i.token}`} />
                     <form action={revokeInvite}><input type="hidden" name="id" value={i.id} /><Button variant="ghost" size="sm" type="submit">ביטול</Button></form>
+                    </span>
                   </li>
                 ))}
               </ul>

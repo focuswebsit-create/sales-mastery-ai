@@ -104,9 +104,10 @@ export function SimChat({
   }
 
   const color = trust >= 70 ? "var(--sig-high)" : trust >= 40 ? "var(--sig-mid)" : "var(--sig-low)";
+  const ink = trust >= 70 ? "var(--sig-high-ink)" : trust >= 40 ? "var(--sig-mid-ink)" : "var(--sig-low-ink)";
 
   return (
-    <div className="grid lg:grid-cols-[1fr_300px] gap-5 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start">
       <Panel className="flex flex-col h-[calc(100dvh-210px)] min-h-[460px] lg:h-[calc(100dvh-170px)]">
         <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-line">
           <div className="flex items-center gap-3">
@@ -117,6 +118,12 @@ export function SimChat({
             </div>
           </div>
           <div className="flex items-center gap-1">
+            <div className="lg:hidden flex items-center gap-2 me-1" aria-hidden>
+              <div className="w-14 h-1.5 rounded-full bg-surface-2 overflow-hidden">
+                <div className="h-full rounded-full transition-[width,background-color] duration-700" style={{ width: `${trust}%`, background: color }} />
+              </div>
+              <span className="num text-sm font-semibold" style={{ color: ink }}>{trust}</span>
+            </div>
             <button onClick={() => { setSpeak((v) => !v); if (speak) speechSynthesis?.cancel(); }}
               className="w-9 h-9 grid place-items-center rounded-[10px] hover:bg-surface-2 text-muted"
               aria-label={speak ? "השתקת הקראת הלקוח" : "הפעלת הקראת הלקוח"} aria-pressed={speak}>
@@ -143,7 +150,7 @@ export function SimChat({
             </div>
           )}
           {ended && (
-            <div className={cn("rounded-[12px] px-4 py-3 text-center font-semibold anim-rise", ended === "won" ? "bg-sig-high-soft text-sig-high" : "bg-sig-low-soft text-sig-low")}>
+            <div className={cn("rounded-[12px] px-4 py-3 text-center font-semibold anim-rise", ended === "won" ? "bg-sig-high-soft text-sig-high-ink" : "bg-sig-low-soft text-sig-low-ink")}>
               {ended === "won" ? "הלקוח הסכים להתקדם. סיימו את השיחה כדי לראות משוב מלא." : "הלקוח סיים את השיחה. בדוח תראו מה אפשר לעשות אחרת."}
             </div>
           )}
@@ -151,7 +158,7 @@ export function SimChat({
         </div>
 
         <div className="border-t border-line p-3 sm:p-4">
-          {error && <p role="alert" className="text-sm text-sig-low font-semibold mb-2">{error}</p>}
+          {error && <p role="alert" className="text-sm text-sig-low-ink font-semibold mb-2">{error}</p>}
           <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-end gap-2">
             {voiceOk && (
               <button type="button" onClick={toggleMic} disabled={!!ended}
@@ -176,7 +183,7 @@ export function SimChat({
         <Panel className="p-5">
           <div className="flex items-baseline justify-between">
             <span className="text-sm text-muted">אמון הלקוח</span>
-            <span className="num text-2xl font-semibold" style={{ color }}>{trust}</span>
+            <span className="num text-2xl font-semibold" style={{ color: ink }}>{trust}</span>
           </div>
           <div className="h-2.5 rounded-full bg-surface-2 overflow-hidden mt-2" role="meter" aria-valuenow={trust} aria-valuemin={0} aria-valuemax={100} aria-label="אמון הלקוח">
             <div className="h-full rounded-full transition-[width,background-color] duration-700" style={{ width: `${trust}%`, background: color }} />

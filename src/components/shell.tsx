@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   LayoutDashboard, Sparkles, MessagesSquare, ShieldQuestion, ClipboardCheck, GitBranch, AudioLines,
   Route, Trophy, Users, BarChart3, BookOpen, Settings, Menu, X, LogOut,
@@ -40,6 +40,26 @@ export function Shell({
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    opener.current = document.activeElement as HTMLElement;
+    const el = dialogRef.current;
+    el?.querySelector<HTMLElement>("button, a")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setOpen(false); return; }
+      if (e.key !== "Tab" || !el) return;
+      const items = Array.from(el.querySelectorAll<HTMLElement>("a, button, [tabindex]:not([tabindex='-1'])"));
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; opener.current?.focus(); };
+  }, [open]);
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path === href || path.startsWith(href + "/"));
 
   const nav = (
@@ -79,7 +99,7 @@ export function Shell({
       </header>
 
       {open && (
-        <div className="lg:hidden fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="תפריט">
+        <div ref={dialogRef} className="lg:hidden fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="תפריט">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 start-0 w-[86%] max-w-xs bg-surface p-4 flex flex-col anim-rise">
             <div className="flex items-center justify-between">
@@ -128,13 +148,14 @@ function NavItem({ href, label, icon: Icon, active, onClick }: { href: string; l
 function Brand({ compact }: { compact?: boolean }) {
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5 px-2">
-      <span aria-hidden className="relative w-8 h-8 rounded-[9px] bg-primary grid place-items-center overflow-hidden">
-        <span className="flex items-end gap-[2px] h-4">
-          <span className="w-[3px] h-2 bg-sig-low rounded-full" />
-          <span className="w-[3px] h-3 bg-sig-mid rounded-full" />
-          <span className="w-[3px] h-4 bg-sig-high rounded-full" />
-        </span>
-      </span>
+      <svg aria-hidden width="32" height="32" viewBox="0 0 32 32" className="shrink-0">
+        <rect width="32" height="32" rx="9" fill="var(--primary)" />
+        <g fill="none" strokeWidth="3.2" strokeLinecap="round" transform="rotate(135 16 16)">
+          <circle cx="16" cy="16" r="9" stroke="var(--sig-low)" strokeDasharray="12.5 100" />
+          <circle cx="16" cy="16" r="9" stroke="var(--sig-mid)" strokeDasharray="0 15.5 12.5 100" />
+          <circle cx="16" cy="16" r="9" stroke="var(--sig-high)" strokeDasharray="0 31 11.4 100" />
+        </g>
+      </svg>
       <span className={cn("font-display font-semibold tracking-tight", compact ? "text-base" : "text-[17px]")} style={{ fontFamily: "var(--font-display)" }}>
         Sales Mastery
       </span>
@@ -145,16 +166,16 @@ function Brand({ compact }: { compact?: boolean }) {
 function UserBox({ user, orgName, aiOn, logout }: { user: { name: string; roleLabel: string; level: number }; orgName: string; aiOn: boolean; logout: () => Promise<void> }) {
   return (
     <div className="mt-3 pt-3 border-t border-line">
-      <div className={cn("mx-2 mb-3 text-[12px] rounded-lg px-2.5 py-1.5", aiOn ? "bg-sig-high-soft text-sig-high" : "bg-sig-mid-soft text-sig-mid")}>
-        {aiOn ? "AI פעיל (Claude)" : "מנוע הדגמה: AI לא מחובר"}
-      </div>
+      {!aiOn && (
+        <div className="mx-2 mb-3 text-[12px] rounded-lg px-2.5 py-1.5 bg-sig-mid-soft text-sig-mid-ink">מצב הדגמה: לקוחות וירטואליים מבוססי כללים</div>
+      )}
       <div className="flex items-center gap-2 px-2">
         <div className="w-9 h-9 rounded-full bg-primary-soft text-primary grid place-items-center font-semibold" aria-hidden>
           {user.name.slice(0, 1)}
         </div>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold truncate">{user.name}</div>
-          <div className="text-[12px] text-muted truncate">{user.roleLabel} · {orgName}</div>
+          <div className="text-[12px] text-muted truncate" title={`${user.roleLabel}, ${orgName}`}>{user.roleLabel}</div>
         </div>
         <div className="hidden lg:block"><ThemeToggle /></div>
         <form action={logout}>

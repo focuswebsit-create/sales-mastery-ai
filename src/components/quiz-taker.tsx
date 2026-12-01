@@ -42,7 +42,7 @@ export function QuizTaker({ attemptId, questions, deadline }: { attemptId: strin
   const set = (v: string | number) => setAnswers((a) => ({ ...a, [q.id]: v }));
 
   return (
-    <div className="grid lg:grid-cols-[1fr_260px] gap-5 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-5 items-start">
       <Panel className="p-5 sm:p-6">
         <div className="flex items-center justify-between text-sm text-muted">
           <span>שאלה {i + 1} מתוך {questions.length} · {TYPE[q.type]}</span>
@@ -60,11 +60,11 @@ export function QuizTaker({ attemptId, questions, deadline }: { attemptId: strin
           {q.options ? (
             <div role="radiogroup" aria-labelledby={`q-${q.id}`} className="mt-4 space-y-2">
               {q.options.map((o, oi) => (
-                <button key={oi} type="button" role="radio" aria-checked={answers[q.id] === oi} onClick={() => set(oi)}
+                <button key={oi} type="button" role="radio" aria-checked={answers[q.id] === (q.optionMap?.[oi] ?? oi)} onClick={() => set(q.optionMap?.[oi] ?? oi)}
                   className={cn("w-full text-start rounded-[12px] border px-4 py-3 text-[15px] transition-colors flex gap-3",
-                    answers[q.id] === oi ? "border-primary bg-primary-soft" : "border-line hover:bg-surface-2")}>
-                  <span className={cn("mt-0.5 w-5 h-5 shrink-0 rounded-full border-2 grid place-items-center", answers[q.id] === oi ? "border-primary" : "border-line")} aria-hidden>
-                    {answers[q.id] === oi && <span className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                    answers[q.id] === (q.optionMap?.[oi] ?? oi) ? "border-primary ring-1 ring-primary bg-primary-soft font-semibold" : "border-line hover:border-muted/50")}>
+                  <span className={cn("mt-0.5 w-5 h-5 shrink-0 rounded-full border-2 grid place-items-center", answers[q.id] === (q.optionMap?.[oi] ?? oi) ? "border-primary" : "border-line")} aria-hidden>
+                    {answers[q.id] === (q.optionMap?.[oi] ?? oi) && <span className="w-2.5 h-2.5 rounded-full bg-primary" />}
                   </span>
                   {o}
                 </button>

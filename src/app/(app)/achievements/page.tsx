@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Award, Flame, Lock, Medal } from "lucide-react";
 import { requireUser, asUser } from "@/lib/auth";
 import { LEVELS, levelOf, ACHIEVEMENTS } from "@/lib/game";
-import { PageHeader, Panel, PanelHeader, Progress, Badge, cn } from "@/components/ui";
+import { PageHeader, Panel, PanelHeader, Progress, Badge, cn, Num } from "@/components/ui";
 
 export const metadata = { title: "הישגים ודירוג" };
 
@@ -42,10 +42,10 @@ export default async function AchievementsPage() {
   return (
     <>
       <PageHeader title="הישגים ודירוג" sub="המסלול ממוכר מתחיל ועד מומחה מכירות." />
-      <div className="grid lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <Panel className="lg:col-span-2">
-          <PanelHeader title="מסלול ההתקדמות" sub={`${d.me.xp.toLocaleString("he-IL")} XP · ${d.me.streak} ימים ברצף`} />
-          <ol className="px-5 pb-5 grid sm:grid-cols-2 gap-x-6">
+          <PanelHeader title="מסלול ההתקדמות" sub={<><Num>{d.me.xp.toLocaleString("he-IL")}</Num> XP, {d.me.streak === 1 ? "יום אחד ברצף" : d.me.streak ? <><Num>{d.me.streak}</Num> ימים ברצף</> : "אפשר להתחיל רצף היום"}</>} />
+          <ol className="px-5 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6">
             {LEVELS.map((l, i) => {
               const reached = d.me.xp >= l.min;
               const current = lvl.level === i + 1;
@@ -71,7 +71,7 @@ export default async function AchievementsPage() {
               const pct = Math.min(100, (c.cur / c.target) * 100);
               return (
                 <li key={c.title}>
-                  <div className="flex justify-between text-[14px]"><span className={pct >= 100 ? "font-semibold text-sig-high" : ""}>{c.title}</span><span className="num text-muted">{Math.min(c.cur, c.target)}/{c.target}</span></div>
+                  <div className="flex justify-between text-[14px]"><span className={pct >= 100 ? "font-semibold text-sig-high-ink" : ""}>{c.title}</span><Num className="text-muted">{Math.min(c.cur, c.target)}/{c.target}</Num></div>
                   <Progress value={pct} tone={pct >= 100 ? "high" : "primary"} className="mt-1.5" label={c.title} />
                 </li>
               );
@@ -83,11 +83,11 @@ export default async function AchievementsPage() {
           <PanelHeader title="דירוג צוותי" sub="XP בשבעת הימים האחרונים" />
           <ol className="divide-y divide-line">
             {d.board.map((u, i) => (
-              <li key={u.id} className={cn("flex items-center gap-3 px-5 py-2.5", u.id === s.userId && "bg-primary-soft")}>
-                <span className={cn("num w-7 text-center font-semibold", i < 3 ? "text-sig-mid" : "text-muted")}>{i < 3 ? <Medal size={18} className="inline" aria-label={`מקום ${i + 1}`} /> : i + 1}</span>
+              <li key={u.id} className={cn("flex items-center gap-3 px-5 py-2.5", u.id === s.userId && "bg-surface-2 border-s-[3px] border-primary")}>
+                <span className={cn("num w-7 text-center font-semibold", i < 3 ? "text-sig-mid-ink" : "text-muted")}>{i < 3 ? <Medal size={18} className="inline" aria-label={`מקום ${i + 1}`} /> : i + 1}</span>
                 <span className="flex-1 font-semibold">{u.name}{u.id === s.userId && <span className="text-muted font-normal"> (את/ה)</span>}</span>
-                <span className="num text-sm text-muted">{u.xp.toLocaleString("he-IL")} סה״כ</span>
-                <span className="num font-semibold w-16 text-end">+{u.week}</span>
+                <span className="text-sm text-muted">סה״כ <Num>{u.xp.toLocaleString("he-IL")}</Num></span>
+                <Num className="font-semibold w-16 text-end">+{u.week}</Num>
               </li>
             ))}
           </ol>
@@ -106,7 +106,7 @@ export default async function AchievementsPage() {
 
         <Panel className="lg:col-span-2">
           <PanelHeader title="הישגים" sub={`${earnedSet.size} מתוך ${Object.keys(ACHIEVEMENTS).length}`} />
-          <ul className="px-5 pb-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <ul className="px-5 pb-5 grid grid-cols-2 lg:grid-cols-3 gap-2.5">
             {Object.entries(ACHIEVEMENTS).map(([code, a]) => {
               const got = earnedSet.has(code);
               return (

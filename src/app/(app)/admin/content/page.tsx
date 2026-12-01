@@ -22,7 +22,7 @@ export default async function ContentAdmin() {
   return (
     <>
       <PageHeader title="תוכן ומבחנים" sub="יצירת מבחנים עם ציון מעבר, שאלות של החברה ותוכני הדרכה. לניהול תסריטים עברו לספריית התסריטים." action={<Link href="/scripts" className="text-sm text-primary font-semibold">לספריית התסריטים</Link>} />
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Panel>
           <PanelHeader title="מבחן חדש" sub="השאלות נבחרות אקראית מהבנק לפי הנושאים" />
           <div className="px-5 pb-5"><QuizForm topics={topics} customCount={d.questions.length} /></div>

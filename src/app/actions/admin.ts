@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireRole, asUser, audit, MANAGER_ROLES, type Role } from "@/lib/auth";
+import { sys } from "@/lib/db";
 import { QUESTIONS } from "@/content";
 import type { QuizTopic } from "@/content/types";
 
@@ -27,14 +28,19 @@ export async function inviteUser(_: AdminState, fd: FormData): Promise<AdminStat
   if (!p.success) return { error: p.error.issues[0].message };
   if (!canAssignRole(s.role, p.data.role)) return { error: "אין לך הרשאה להזמין בתפקיד הזה" };
   const token = crypto.randomBytes(24).toString("base64url");
+  // email is globally unique, so check across all tenants (privileged, returns only a boolean)
+  if ((await sys("select 1 from users where email = $1", [p.data.email])).length) return { error: "כבר קיים משתמש עם האימייל הזה במערכת" };
   const res = await asUser(s, async (q) => {
-    const exists = await q("select 1 from users where email = $1", [p.data.email]);
-    if (exists.length) return "exists";
+    if ((await q("select 1 from invitations where email = $1 and accepted_at is null and expires_at > now()", [p.data.email])).length) return "dup";
+    let team: string | null = null;
+    if (p.data.team_id && uuid.safeParse(p.data.team_id).success) {
+      team = (await q<{ id: string }>("select id from teams where id = $1", [p.data.team_id]))[0]?.id ?? null; // RLS: own org only
+    }
     await q("insert into invitations (org_id, email, role, team_id, token, created_by) values ($1,$2,$3,$4,$5,$6)",
-      [s.orgId, p.data.email, p.data.role, p.data.team_id && uuid.safeParse(p.data.team_id).success ? p.data.team_id : null, token, s.userId]);
+      [s.orgId, p.data.email, p.data.role, team, token, s.userId]);
     return "ok";
   });
-  if (res === "exists") return { error: "המשתמש כבר קיים בחברה" };
+  if (res === "dup") return { error: "כבר נשלחה הזמנה פתוחה לאימייל הזה. אפשר להעתיק אותה מרשימת ההזמנות." };
   await audit(s, "invite.create", "invitation", { email: p.data.email, role: p.data.role });
   revalidatePath("/admin");
   return { ok: "ההזמנה נוצרה. שליחת אימייל אוטומטית לא מחוברת, לכן העתיקו את הקישור ושלחו לעובד.", link: `/invite/${token}` };
@@ -68,8 +74,12 @@ export async function updateMember(fd: FormData) {
     if (!target) return;
     if (s.role === "sales_manager" && target.role !== "sales_rep") return; // managers manage reps only
     const newRole = role && canAssignRole(s.role, role) ? role : target.role;
-    await q("update users set role = $2, team_id = $3, is_active = $4 where id = $1",
-      [id, newRole, uuid.safeParse(team).success ? team : null, active]);
+    if (target.role === "company_admin" && (newRole !== "company_admin" || !active)) {
+      const [c] = await q<{ n: number }>("select count(*)::int as n from users where role = 'company_admin' and is_active and id <> $1", [id]);
+      if (c.n === 0) return; // never leave the company without an active admin
+    }
+    const teamOk = uuid.safeParse(team).success && (await q("select 1 from teams where id = $1", [team])).length > 0;
+    await q("update users set role = $2, team_id = $3, is_active = $4 where id = $1", [id, newRole, teamOk ? team : null, active]);
   });
   await audit(s, "user.update", "user", { id, role, active });
   revalidatePath(`/admin/users/${id}`);
@@ -223,7 +233,7 @@ export async function updateCompany(_: AdminState, fd: FormData): Promise<AdminS
     [s.orgId, d.name, d.industry, d.products, d.customer_types, d.sales_process]));
   await audit(s, "org.update", "organization");
   revalidatePath("/admin/settings");
-  return { ok: "ההגדרות נשמרו. הסימולטור והמאמן ישתמשו בהן מעכשיו." };
+  return { ok: "ההגדרות נשמרו. המוצר הראשון ישמש כברירת מחדל בסימולטור, וסוגי הלקוחות ותהליך המכירה מועברים ללקוח הווירטואלי כשה-AI מחובר." };
 }
 
 export async function createGoal(_: AdminState, fd: FormData): Promise<AdminState> {

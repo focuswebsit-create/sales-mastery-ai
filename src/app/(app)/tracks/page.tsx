@@ -17,7 +17,7 @@ export default async function TracksPage() {
   return (
     <>
       <PageHeader title="מסלולי התמחות" sub="מסלולי אימון לפי ענף. כל מסלול משלב מבחנים, התנגדויות, תסריטים וסימולציות, לפי סדר מומלץ." />
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {sorted.map((t) => {
           const p = progress.find((x) => x.id === t.id)!;
           const pct = Math.round((p.done / p.total) * 100);

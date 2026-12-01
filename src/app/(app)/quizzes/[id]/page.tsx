@@ -8,8 +8,9 @@ import { PageHeader, Panel, Button, Badge, toneOf, Stat } from "@/components/ui"
 
 export const metadata = { title: "מבחן" };
 
-export default async function QuizIntro({ params }: { params: Promise<{ id: string }> }) {
+export default async function QuizIntro({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { id } = await params;
+  const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const s = await requireUser();
   const data = await asUser(s, async (q) => {
@@ -30,7 +31,7 @@ export default async function QuizIntro({ params }: { params: Promise<{ id: stri
   return (
     <>
       <PageHeader title={quiz.title} sub={quiz.description} />
-      <div className="grid lg:grid-cols-[1fr_320px] gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5 items-start">
         <Panel className="p-6">
           <div className="grid grid-cols-3 gap-4">
             <Stat label="שאלות" value={qs.length} />
@@ -42,6 +43,7 @@ export default async function QuizIntro({ params }: { params: Promise<{ id: stri
             <p><span className="text-muted">נושאים: </span>{topics.join(", ")}</p>
           </div>
           {quiz.time_limit_sec && <p className="mt-4 text-sm bg-sig-mid-soft rounded-[10px] px-3 py-2">המבחן מוגבל בזמן. כשהזמן נגמר, התשובות נשלחות אוטומטית.</p>}
+          {sp.cooldown && <p role="status" className="mt-4 text-sm bg-surface-2 rounded-[10px] px-3 py-2">אפשר לנסות שוב 5 דקות אחרי ניסיון שלא עבר. בינתיים כדאי לעבור על ההסברים של הניסיון הקודם.</p>}
           <form action={startQuiz} className="mt-6">
             <input type="hidden" name="quizId" value={quiz.id} />
             <Button size="lg" type="submit" className="w-full sm:w-auto">{open ? "המשך המבחן" : attempts.length ? "ניסיון חדש" : "התחלת המבחן"}</Button>

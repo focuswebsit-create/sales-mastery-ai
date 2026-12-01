@@ -19,7 +19,7 @@ export default async function ScriptsPage() {
   return (
     <>
       <PageHeader title="ספריית תסריטי שיחה" sub="כל תסריט הוא עץ שיחה: בוחרים איך הלקוח הגיב, והתסריט ממשיך בהתאם." />
-      <div className="grid lg:grid-cols-[1fr_360px] gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-5 items-start">
         <div className="space-y-5">
           {custom.length > 0 && (
             <Panel>

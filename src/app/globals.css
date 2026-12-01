@@ -27,6 +27,9 @@
   --sig-low-soft: #fde8e8;
   --sig-mid-soft: #fdf1dc;
   --sig-high-soft: #dcf4f0;
+  --sig-low-ink: #b8262d;
+  --sig-mid-ink: #8a5200;
+  --sig-high-ink: #0a6a5f;
   --focus: #3434d1;
   --shadow: 0 1px 2px rgb(22 26 51 / 0.06), 0 8px 24px -12px rgb(22 26 51 / 0.12);
 }
@@ -47,6 +50,9 @@
   --sig-low-soft: #3a1c26;
   --sig-mid-soft: #3a2e16;
   --sig-high-soft: #12352f;
+  --sig-low-ink: #ff9a9e;
+  --sig-mid-ink: #f6c46e;
+  --sig-high-ink: #6fe3d2;
   --focus: #a5a5ff;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 30px -14px rgb(0 0 0 / 0.6);
 }
@@ -67,6 +73,9 @@
   --color-sig-low-soft: var(--sig-low-soft);
   --color-sig-mid-soft: var(--sig-mid-soft);
   --color-sig-high-soft: var(--sig-high-soft);
+  --color-sig-low-ink: var(--sig-low-ink);
+  --color-sig-mid-ink: var(--sig-mid-ink);
+  --color-sig-high-ink: var(--sig-high-ink);
   --font-sans: "Assistant", "Rubik Variable", system-ui, sans-serif;
   --font-display: "Rubik Variable", "Assistant", system-ui, sans-serif;
   --shadow-panel: var(--shadow);

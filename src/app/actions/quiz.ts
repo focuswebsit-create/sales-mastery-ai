@@ -7,21 +7,29 @@ import { awardXp, grant, completeAssignments } from "@/lib/game";
 export async function startQuiz(fd: FormData) {
   const s = await requireUser();
   const quizId = String(fd.get("quizId"));
+  if (!/^[0-9a-f-]{36}$/i.test(quizId)) redirect("/quizzes");
   const id = await asUser(s, async (q) => {
     const quiz = (await q<{ id: string }>("select id from quizzes where id = $1", [quizId]))[0];
     if (!quiz) return null;
     // resume an unfinished attempt if one exists
     const open = (await q<{ id: string }>("select id from quiz_attempts where user_id = $1 and quiz_id = $2 and finished_at is null order by started_at desc limit 1", [s.userId, quizId]))[0];
     if (open) return open.id;
+    const recentFail = (await q("select 1 from quiz_attempts where user_id = $1 and quiz_id = $2 and passed = false and finished_at > now() - interval '5 minutes' limit 1", [s.userId, quizId])).length;
+    if (recentFail) return "cooldown";
     const [a] = await q<{ id: string }>("insert into quiz_attempts (org_id, user_id, quiz_id) values ($1,$2,$3) returning id", [s.orgId, s.userId, quizId]);
     return a.id;
   });
   if (!id) redirect("/quizzes");
+  if (id === "cooldown") redirect(`/quizzes/${quizId}?cooldown=1`);
   redirect(`/quizzes/attempt/${id}`);
 }
 
 export async function submitQuiz(attemptId: string, answers: Record<string, string | number | null>) {
   const s = await requireUser();
+  if (!/^[0-9a-f-]{36}$/i.test(String(attemptId))) redirect("/quizzes");
+  if (answers && typeof answers === "object") {
+    for (const k of Object.keys(answers)) { const v = answers[k]; if (typeof v === "string" && v.length > 4000) answers[k] = v.slice(0, 4000); }
+  } else answers = {};
   await asUser(s, async (q) => {
     const a = (await q<{ id: string; quiz_id: string; finished_at: string | null; started_at: string; question_ids: string[]; pass_score: number; time_limit_sec: number | null }>(
       `select a.id, a.quiz_id, a.finished_at, a.started_at, z.question_ids, z.pass_score, z.time_limit_sec

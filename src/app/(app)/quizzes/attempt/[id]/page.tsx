@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireUser, asUser, isManager } from "@/lib/auth";
-import { resolveQuestions, publicQ, type GradedItem } from "@/lib/quiz";
+import { resolveQuestions, publicQuestions, type GradedItem } from "@/lib/quiz";
 import { QuizTaker } from "@/components/quiz-taker";
 import { PageHeader, Panel, PanelHeader, ScoreDial, Badge, LinkButton, Progress, toneOf } from "@/components/ui";
 import { QTYPE_LABEL } from "@/content";
@@ -27,7 +27,7 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
     return (
       <>
         <h1 className="text-[24px] font-semibold mb-4">{a.title}</h1>
-        <QuizTaker attemptId={a.id} questions={qs.map(publicQ)} deadline={deadline} />
+        <QuizTaker attemptId={a.id} questions={publicQuestions(qs, a.id)} deadline={deadline} />
       </>
     );
   }
@@ -36,7 +36,7 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
   return (
     <>
       <PageHeader title={`תוצאות: ${a.title}`} action={<><LinkButton href={`/quizzes/${a.quiz_id}`}>ניסיון נוסף</LinkButton><LinkButton href="/quizzes" variant="secondary">לכל המבחנים</LinkButton></>} />
-      <div className="grid lg:grid-cols-[1fr_340px] gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
         <Panel className="p-6 flex flex-col sm:flex-row items-center gap-6">
           <ScoreDial score={a.score ?? 0} size={140} />
           <div>
@@ -75,7 +75,7 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
                     {qq.options ? (
                       <ul className="mt-2 space-y-1 text-[15px]">
                         {qq.options.map((o, oi) => (
-                          <li key={oi} className={oi === qq.correctIndex ? "text-sig-high font-semibold" : oi === g.answer ? "text-sig-low line-through" : "text-muted"}>
+                          <li key={oi} className={oi === qq.correctIndex ? "text-sig-high-ink font-semibold" : oi === g.answer ? "text-sig-low-ink line-through" : "text-muted"}>
                             {oi === qq.correctIndex ? "✓ " : oi === g.answer ? "✕ " : "• "}{o}
                           </li>
                         ))}

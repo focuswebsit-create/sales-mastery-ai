@@ -23,7 +23,7 @@ export function ScriptPlayer({ script, scriptId }: { script: CallScript; scriptI
   function back(idx: number) { setPath(path.slice(0, idx + 1).map((x, i) => (i === idx ? { node: x.node } : x))); setDone(false); }
 
   return (
-    <div className="grid lg:grid-cols-[1fr_300px] gap-5 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start">
       <Panel className="p-5 sm:p-6">
         <ol className="space-y-5" aria-label="מהלך השיחה">
           {path.map((step, idx) => {
@@ -38,7 +38,7 @@ export function ScriptPlayer({ script, scriptId }: { script: CallScript; scriptI
                     <div className="text-[13px] text-muted font-semibold">{isWa ? "ההודעה שלך" : "אתה אומר"}</div>
                     <p className={cn("text-[17px] leading-relaxed mt-0.5", isWa && "bg-sig-high-soft rounded-2xl rounded-ss-md px-4 py-2.5 whitespace-pre-line")}>{n.text}</p>
                     {n.tip && last && (
-                      <p className="flex gap-2 text-[14px] text-muted mt-2"><Lightbulb size={16} className="shrink-0 mt-0.5 text-sig-mid" aria-hidden /><span>{n.tip}</span></p>
+                      <p className="flex gap-2 text-[14px] text-muted mt-2"><Lightbulb size={16} className="shrink-0 mt-0.5 text-sig-mid-ink" aria-hidden /><span>{n.tip}</span></p>
                     )}
                     {step.choice && !last && (
                       <button onClick={() => back(idx)} className="mt-2 text-[14px] bg-surface-2 rounded-2xl rounded-se-md px-3.5 py-1.5 hover:ring-1 hover:ring-line" title="חזרה לנקודה הזו">
@@ -65,7 +65,7 @@ export function ScriptPlayer({ script, scriptId }: { script: CallScript; scriptI
         </ol>
         {done && (
           <div className="mt-6 rounded-[12px] bg-sig-high-soft px-4 py-3 flex flex-wrap items-center justify-between gap-3 anim-rise">
-            <span className="font-semibold text-sig-high">סוף השיחה. נסו מסלול אחר כדי להתכונן לתגובות נוספות.</span>
+            <span className="font-semibold text-sig-high-ink">סוף השיחה. נסו מסלול אחר כדי להתכונן לתגובות נוספות.</span>
             <Button variant="secondary" size="sm" onClick={() => { setPath([{ node: script.start }]); setDone(false); }}><RotateCcw size={16} />מההתחלה</Button>
           </div>
         )}

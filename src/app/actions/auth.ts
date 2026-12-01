@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { sys } from "@/lib/db";
-import { createSession, destroySession, loginAllowed, loginFailed, loginSucceeded } from "@/lib/auth";
+import { createSession, destroySession, attemptsAllowed, recordAttempt, clientIp } from "@/lib/auth";
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
@@ -15,18 +15,19 @@ export async function login(_: FormState, fd: FormData): Promise<FormState> {
   const email = emailSchema.safeParse(fd.get("email"));
   const password = String(fd.get("password") ?? "");
   if (!email.success) return { error: "כתובת אימייל לא תקינה" };
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0] ?? "local";
-  const key = `${ip}:${email.data}`;
-  if (!loginAllowed(key)) return { error: "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות." };
+  const ip = await clientIp(await headers());
+  const keys = [`acct:${email.data}`, ...(ip ? [`ip:${ip}`] : [])];
+  if (!(await attemptsAllowed([{ key: keys[0], max: 10 }, ...(ip ? [{ key: keys[1], max: 40 }] : [])])))
+    return { error: "יותר מדי ניסיונות כושלים. נסו שוב בעוד כמה דקות." };
   const rows = await sys<{ id: string; password_hash: string; is_active: boolean; role: string; org_id: string | null }>(
     "select id, password_hash, is_active, role, org_id from users where email = $1", [email.data],
   );
   const u = rows[0];
   if (!u || !u.is_active || !bcrypt.compareSync(password, u.password_hash)) {
-    loginFailed(key);
+    await recordAttempt(keys, false);
     return { error: "האימייל או הסיסמה שגויים" };
   }
-  loginSucceeded(key);
+  await recordAttempt(keys, true);
   await createSession(u.id);
   await sys("insert into audit_log (org_id, user_id, action) values ($1,$2,'login')", [u.org_id, u.id]);
   redirect(u.role === "super_admin" && !u.org_id ? "/super" : "/dashboard");
@@ -44,6 +45,10 @@ export async function register(_: FormState, fd: FormData): Promise<FormState> {
   const parsed = registerSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
+  const ip = await clientIp(await headers());
+  const regKey = `reg:${ip ?? "global"}`;
+  if (!(await attemptsAllowed([{ key: regKey, max: ip ? 5 : 30 }]))) return { error: "נוצרו יותר מדי חשבונות לאחרונה. נסו שוב מאוחר יותר." };
+  await recordAttempt([regKey], false); // counts registrations (not cleared on success)
   const exists = await sys("select 1 from users where email = $1", [d.email]);
   if (exists.length) return { error: "כבר קיים משתמש עם האימייל הזה" };
   const [org] = await sys<{ id: string }>("insert into organizations (name, industry) values ($1,$2) returning id", [d.company, d.industry]);

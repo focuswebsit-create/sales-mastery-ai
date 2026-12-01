@@ -20,7 +20,9 @@ const startSchema = z.object({
 
 export async function startSimulation(fd: FormData) {
   const s = await requireUser();
-  const d = startSchema.parse(Object.fromEntries(fd));
+  const parsed = startSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) redirect("/simulator");
+  const d = parsed.data;
   const persona = personaById(d.persona);
   const state = initialState(persona, d.difficulty);
   const seed = Date.now() % 997;
@@ -53,14 +55,18 @@ export interface SendResult {
   objections?: { text: string; handled: boolean }[];
 }
 
+const UUID = /^[0-9a-f-]{36}$/i;
+
 export async function sendRepMessage(simId: string, text: string): Promise<SendResult> {
   const s = await requireUser();
+  if (!UUID.test(String(simId))) return { ok: false, error: "הסימולציה לא נמצאה" };
   const clean = sanitizeUserText(String(text ?? ""));
   if (!clean) return { ok: false, error: "ההודעה ריקה" };
   if (String(text).length > MAX_INPUT_CHARS) return { ok: false, error: `ההודעה ארוכה מדי (עד ${MAX_INPUT_CHARS} תווים)` };
   return asUser(s, async (q) => {
-    const sim = (await q<{ id: string; persona: string; difficulty: number; industry: string; product: string; objection_id: string | null; status: string; transcript: Turn[]; state: SimState }>(
-      "select id, persona, difficulty, industry, product, objection_id, status, transcript, state from simulations where id = $1 and user_id = $2 for update",
+    const sim = (await q<{ id: string; persona: string; difficulty: number; industry: string; product: string; objection_id: string | null; status: string; transcript: Turn[]; state: SimState; customer_types: string; sales_process: string }>(
+      `select s.id, s.persona, s.difficulty, s.industry, s.product, s.objection_id, s.status, s.transcript, s.state, o.customer_types, o.sales_process
+       from simulations s join organizations o on o.id = s.org_id where s.id = $1 and s.user_id = $2 for update of s`,
       [simId, s.userId],
     ))[0];
     if (!sim) return { ok: false, error: "הסימולציה לא נמצאה" };
@@ -77,6 +83,7 @@ export async function sendRepMessage(simId: string, text: string): Promise<SendR
       const ai = await aiCustomerReply(q, { orgId: s.orgId!, userId: s.userId }, {
         personaLabel: persona.label, personaDescription: persona.description, customerName: persona.name,
         industry: INDUSTRY_LABEL[sim.industry] ?? sim.industry, product: sim.product, difficulty: sim.difficulty,
+        orgContext: [sim.customer_types && `סוגי לקוחות: ${sim.customer_types}`, sim.sales_process && `תהליך מכירה: ${sim.sales_process}`].filter(Boolean).join("\n"),
         trust: res.state.trust, pendingObjection: pending?.text, hiddenObjection: persona.hidden?.reveal,
         hiddenRevealed: res.state.hiddenRevealed,
         outcomeHint: res.state.outcome === "won" ? "agree" : res.state.outcome === "lost" ? "leave" : "continue",
@@ -99,6 +106,7 @@ export async function sendRepMessage(simId: string, text: string): Promise<SendR
 
 export async function endSimulation(simId: string) {
   const s = await requireUser();
+  if (!UUID.test(String(simId))) redirect("/simulator");
   await asUser(s, async (q) => {
     const sim = (await q<{ id: string; persona: string; difficulty: number; status: string; transcript: Turn[]; state: SimState; engine: string; objection_id: string | null }>(
       "select id, persona, difficulty, status, transcript, state, engine, objection_id from simulations where id = $1 and user_id = $2 for update", [simId, s.userId],
@@ -129,6 +137,7 @@ export async function endSimulation(simId: string) {
 export async function deleteSimulation(fd: FormData) {
   const s = await requireUser();
   const id = String(fd.get("id"));
+  if (!UUID.test(id)) redirect("/simulator/history");
   await asUser(s, (q) => q("delete from simulations where id = $1 and user_id = $2", [id, s.userId]));
   await audit(s, "simulation.delete", "simulation", { id });
   redirect("/simulator/history");

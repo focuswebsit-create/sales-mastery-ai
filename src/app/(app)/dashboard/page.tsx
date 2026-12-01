@@ -4,7 +4,7 @@ import { requireUser, asUser } from "@/lib/auth";
 import { coachData } from "@/lib/coach";
 import { levelOf } from "@/lib/game";
 import { personaById, DIFFICULTY_LABEL } from "@/lib/sim/personas";
-import { Panel, PanelHeader, PageHeader, LinkButton, Progress, Badge, toneOf, Empty, Stat } from "@/components/ui";
+import { Panel, PanelHeader, PageHeader, LinkButton, Progress, Badge, toneOf, Empty, Stat, Num } from "@/components/ui";
 import { TrendChart } from "@/components/charts";
 import { assignmentHref } from "@/lib/links";
 
@@ -35,7 +35,7 @@ export default async function Dashboard() {
         action={<LinkButton href="/simulator"><MessagesSquare size={18} />סימולציה חדשה</LinkButton>}
       />
 
-      <div className="grid lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <Panel className="lg:col-span-2">
           <PanelHeader title="התוכנית שלך להיום" sub="נבנתה על ידי המאמן לפי השיחות האחרונות שלך"
             action={<LinkButton href="/coach" variant="ghost" size="sm"><Sparkles size={16} />למאמן</LinkButton>} />
@@ -60,7 +60,7 @@ export default async function Dashboard() {
               <div className="text-sm text-muted">רמה {lvl.level}</div>
               <div className="text-xl font-semibold" style={{ fontFamily: "var(--font-display)" }}>{lvl.name}</div>
             </div>
-            <Badge tone={data.u.streak > 0 ? "mid" : "neutral"}><Flame size={14} />{data.u.streak} ימים ברצף</Badge>
+            <Badge tone={data.u.streak > 0 ? "mid" : "neutral"}><Flame size={14} />{data.u.streak === 0 ? "התחילו רצף היום" : data.u.streak === 1 ? "יום אחד ברצף" : <><Num>{data.u.streak}</Num> ימים ברצף</>}</Badge>
           </div>
           <Progress value={lvl.progress} className="mt-4" label="התקדמות לרמה הבאה" />
           <div className="text-[13px] text-muted mt-1.5">
@@ -69,7 +69,7 @@ export default async function Dashboard() {
           <div className="grid grid-cols-2 gap-4 mt-5 pt-5 border-t border-line">
             <Stat label="XP" value={data.u.xp.toLocaleString("he-IL")} />
             <Stat label="ממוצע אחרון" value={coach.avgScore ?? "—"} />
-            <Stat label="שיחות השבוע" value={`${coach.sessionsThisWeek}/${coach.plan.weeklyGoal.sessions}`} />
+            <Stat label="שיחות השבוע" value={<Num>{coach.sessionsThisWeek}/{coach.plan.weeklyGoal.sessions}</Num>} />
             <Stat label="סה״כ סימולציות" value={coach.sessions} />
           </div>
         </Panel>
@@ -82,7 +82,7 @@ export default async function Dashboard() {
           </div>
         </Panel>
 
-        <Panel>
+        <Panel className="self-start">
           <PanelHeader title="משימות מהמנהל" />
           {data.assignments.length ? (
             <ul className="px-5 pb-5 space-y-3">
@@ -124,12 +124,12 @@ export default async function Dashboard() {
 function PlanRow({ done, icon, title, sub, href, cta }: { done: boolean; icon: React.ReactNode; title: string; sub: string; href: string; cta: string }) {
   return (
     <li className="flex items-center gap-3 py-3.5">
-      <span className={done ? "text-sig-high" : "text-muted"} aria-label={done ? "הושלם" : "טרם הושלם"}>
+      <span className={done ? "text-sig-high-ink" : "text-muted"} aria-label={done ? "הושלם" : "טרם הושלם"}>
         {done ? <CheckCircle2 size={22} /> : <Circle size={22} />}
       </span>
       <span className="hidden sm:grid w-9 h-9 place-items-center rounded-[10px] bg-surface-2 text-muted">{icon}</span>
       <div className="flex-1 min-w-0">
-        <div className={done ? "font-semibold line-through text-muted" : "font-semibold"}>{title}</div>
+        <div className={done ? "font-semibold text-muted" : "font-semibold"}>{title}</div>
         <div className="text-[13px] text-muted">{sub}</div>
       </div>
       <LinkButton href={href} variant={done ? "ghost" : "soft"} size="sm">{done ? "שוב" : cta}</LinkButton>

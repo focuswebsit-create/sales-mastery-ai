@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireUser, asUser } from "@/lib/auth";
+import { requireUser, asUser, isManager } from "@/lib/auth";
 import { PrintButton } from "@/components/print-button";
 
 export const metadata = { title: "תעודה" };
@@ -8,10 +8,10 @@ export default async function Certificate({ params }: { params: Promise<{ id: st
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const s = await requireUser();
-  const c = (await asUser(s, (q) => q<{ name: string; title: string; score: number; finished_at: string; org: string }>(
-    `select u.name, z.title, a.score, a.finished_at, o.name as org from quiz_attempts a join quizzes z on z.id = a.quiz_id
+  const c = (await asUser(s, (q) => q<{ user_id: string; name: string; title: string; score: number; finished_at: string; org: string }>(
+    `select a.user_id, u.name, z.title, a.score, a.finished_at, o.name as org from quiz_attempts a join quizzes z on z.id = a.quiz_id
      join users u on u.id = a.user_id join organizations o on o.id = a.org_id where a.id = $1 and a.passed`, [id])))[0];
-  if (!c) notFound();
+  if (!c || (c.user_id !== s.userId && !isManager(s.role))) notFound();
   return (
     <main id="main" className="min-h-dvh grid place-items-center p-6 bg-bg">
       <div className="w-full max-w-[780px] aspect-[1.414] bg-surface border-[10px] border-primary-soft rounded-[6px] p-10 sm:p-14 flex flex-col justify-between text-center shadow-panel print:shadow-none">

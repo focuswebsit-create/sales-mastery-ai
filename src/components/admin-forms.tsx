@@ -8,7 +8,7 @@ import { Button, FormError, Input, Label, Select, Textarea, cn } from "./ui";
 
 function Ok({ state }: { state: AdminState }) {
   if (!state?.ok) return null;
-  return <p role="status" className="text-sm text-sig-high font-semibold mt-2">{state.ok}</p>;
+  return <p role="status" className="text-sm text-sig-high-ink font-semibold mt-2">{state.ok}</p>;
 }
 
 export function InviteForm({ teams, canInviteManagers }: { teams: { id: string; name: string }[]; canInviteManagers: boolean }) {
@@ -71,7 +71,7 @@ export function AssignForm({
     <form action={action} className="space-y-3">
       <input type="hidden" name="ref" value={refValue ?? ""} />
       <input type="hidden" name="title" value={title} />
-      <div className="grid sm:grid-cols-[160px_1fr] gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-3">
         <div>
           <Label htmlFor="as-kind">סוג</Label>
           <Select id="as-kind" name="kind" value={kind} onChange={(e) => { setKind(e.target.value); setRef(""); }}>
@@ -125,7 +125,7 @@ export function QuizForm({ topics, customCount }: { topics: Opt[]; customCount: 
     <form action={action} className="space-y-3">
       <div><Label htmlFor="qz-title">שם המבחן</Label><Input id="qz-title" name="title" required maxLength={100} /></div>
       <div><Label htmlFor="qz-desc">תיאור</Label><Input id="qz-desc" name="description" maxLength={300} /></div>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div><Label htmlFor="qz-count">מס׳ שאלות</Label><Input id="qz-count" name="count" type="number" min={3} max={60} defaultValue={10} /></div>
         <div><Label htmlFor="qz-pass">ציון מעבר</Label><Input id="qz-pass" name="pass_score" type="number" min={1} max={100} defaultValue={75} /></div>
         <div><Label htmlFor="qz-time">דקות (0 = ללא)</Label><Input id="qz-time" name="time_limit_min" type="number" min={0} max={180} defaultValue={0} /></div>
@@ -156,7 +156,7 @@ export function QuestionForm({ topics }: { topics: Opt[] }) {
   const [type, setType] = useState<"mcq" | "open">("mcq");
   return (
     <form action={action} className="space-y-3">
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <Label htmlFor="cq-type">סוג</Label>
           <Select id="cq-type" name="type" value={type} onChange={(e) => setType(e.target.value as "mcq" | "open")}>
@@ -179,7 +179,7 @@ export function QuestionForm({ topics }: { topics: Opt[] }) {
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="flex items-center gap-2">
               <input type="radio" name="correct" value={i} defaultChecked={i === 0} aria-label={`אפשרות ${i + 1} נכונה`} className="w-4 h-4 accent-[var(--primary)]" />
-              <Input name={`option${i}`} placeholder={`אפשרות ${i + 1}`} maxLength={300} required={i < 2} />
+              <Input name={`option${i}`} placeholder={`אפשרות ${i + 1}`} aria-label={`אפשרות ${i + 1}`} maxLength={300} required={i < 2} />
             </div>
           ))}
         </fieldset>
@@ -215,7 +215,7 @@ export function CompanyForm({ org, readOnly }: { org: { name: string; industry: 
   return (
     <form action={action} className="space-y-4">
       <fieldset disabled={readOnly} className={cn("space-y-4", readOnly && "opacity-70")}>
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div><Label htmlFor="co-name">שם החברה</Label><Input id="co-name" name="name" defaultValue={org.name} required maxLength={80} /></div>
           <div>
             <Label htmlFor="co-ind">ענף</Label>
@@ -242,8 +242,8 @@ export function GoalForm() {
   return (
     <form action={action} className="space-y-3">
       <div><Label htmlFor="gl-title">שם היעד</Label><Input id="gl-title" name="title" required maxLength={120} /></div>
-      <div className="grid grid-cols-3 gap-3">
-        <div className="col-span-3 sm:col-span-1">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
           <Label htmlFor="gl-metric">מדד</Label>
           <Select id="gl-metric" name="metric"><option value="avg_sim_score">ממוצע סימולציות</option><option value="quiz_pass_rate">% מעבר מבחנים</option><option value="sessions_per_week">סימולציות לעובד בשבוע</option></Select>
         </div>
@@ -254,5 +254,14 @@ export function GoalForm() {
       <Ok state={state} />
       <Button type="submit" disabled={pending} className="w-full">{pending ? "שומר…" : "הוספת יעד"}</Button>
     </form>
+  );
+}
+
+export function CopyLink({ path }: { path: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button type="button" variant="ghost" size="sm" onClick={() => { navigator.clipboard?.writeText(window.location.origin + path); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
+      {copied ? <Check size={14} /> : <Copy size={14} />}{copied ? "הועתק" : "העתקת קישור"}
+    </Button>
   );
 }

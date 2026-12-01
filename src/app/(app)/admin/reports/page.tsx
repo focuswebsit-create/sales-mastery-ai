@@ -83,7 +83,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <Stat label="סימולציות לעובד בשבוע" value={d.week.per_rep} />
       </Panel>
 
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Panel>
           <PanelHeader title="מיומנויות הצוות" sub="ממוצע לפי קטגוריה בכל הסימולציות" />
           <div className="px-3 pb-4">{cats.length ? <CategoryBars data={cats} /> : <Empty title="אין סימולציות בטווח הזה" />}</div>

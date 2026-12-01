@@ -113,17 +113,25 @@ export async function audit(s: Session, action: string, entity?: string, meta: R
   );
 }
 
-// Simple in-memory brute-force limiter for login (per instance).
-const attempts = new Map<string, { n: number; until: number }>();
-export function loginAllowed(key: string) {
-  const a = attempts.get(key);
-  return !a || a.until < Date.now() || a.n < 8;
+// Shared rate limiting backed by the database (works across serverless instances).
+// Per-account: 10 failures / 15 min. Per-IP: 40 failures / 15 min, only when the IP comes from a trusted proxy.
+export async function clientIp(h: Headers): Promise<string | null> {
+  if (process.env.VERCEL) return h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+  if (process.env.TRUST_PROXY === "1") return h.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+  return null; // no trusted proxy: ignore client-supplied headers
 }
-export function loginFailed(key: string) {
-  const a = attempts.get(key);
-  if (!a || a.until < Date.now()) attempts.set(key, { n: 1, until: Date.now() + 15 * 60_000 });
-  else a.n++;
+
+export async function attemptsAllowed(keys: { key: string; max: number }[]) {
+  for (const k of keys) {
+    const [r] = await sys<{ n: number }>(
+      "select count(*)::int as n from auth_attempts where key = $1 and not ok and created_at > now() - interval '15 minutes'", [k.key]);
+    if (r.n >= k.max) return false;
+  }
+  return true;
 }
-export function loginSucceeded(key: string) {
-  attempts.delete(key);
+
+export async function recordAttempt(keys: string[], ok: boolean) {
+  for (const k of keys) await sys("insert into auth_attempts (key, ok) values ($1,$2)", [k, ok]);
+  if (ok) await sys("delete from auth_attempts where key = any($1::text[]) and not ok", [keys.filter((k) => k.startsWith("acct:"))]);
+  if (Math.random() < 0.02) await sys("delete from auth_attempts where created_at < now() - interval '1 day'");
 }

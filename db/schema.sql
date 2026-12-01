@@ -221,6 +221,15 @@ create table if not exists usage_counters (
   primary key (user_id, day)
 );
 
+-- System-only table (no grant to app_user): shared login/registration rate limiting
+create table if not exists auth_attempts (
+  id bigserial primary key,
+  key text not null,
+  ok boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_auth_attempts_key on auth_attempts(key, created_at desc);
+
 create index if not exists idx_users_org on users(org_id);
 create index if not exists idx_sim_user on simulations(org_id, user_id, created_at desc);
 create index if not exists idx_quiz_att_user on quiz_attempts(org_id, user_id);
@@ -252,7 +261,10 @@ grant select, update on organizations to app_user;
 alter table users enable row level security;
 drop policy if exists user_isolation on users;
 create policy user_isolation on users using (app_is_super() or org_id = app_org()) with check (app_is_super() or org_id = app_org());
-grant select, insert, update on users to app_user;
+revoke update on users from app_user;
+grant select, insert on users to app_user;
+-- app_user may only update non-credential columns; email, password_hash and org_id are changed only by privileged code
+grant update (team_id, role, is_active, xp, streak, last_active_date, name) on users to app_user;
 
 alter table quizzes enable row level security;
 drop policy if exists quiz_read on quizzes;

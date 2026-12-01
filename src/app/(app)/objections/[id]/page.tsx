@@ -40,7 +40,7 @@ export default async function ObjectionPage({ params }: { params: Promise<{ id: 
         </>}
       />
 
-      <div className="grid lg:grid-cols-[1fr_380px] gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-5 items-start">
         <div className="space-y-5">
           <Panel>
             <PanelHeader title="מה עשוי להסתתר מאחוריה" />
@@ -56,7 +56,7 @@ export default async function ObjectionPage({ params }: { params: Promise<{ id: 
           </Panel>
           <Panel>
             <PanelHeader title="שלוש דרכי טיפול חלופיות" />
-            <div className="px-5 pb-5 grid md:grid-cols-3 gap-3">
+            <div className="px-5 pb-5 grid grid-cols-1 md:grid-cols-3 gap-3">
               {o.alternatives.map((a, i) => (
                 <div key={i} className="rounded-[12px] bg-surface-2 p-4">
                   <div className="font-semibold">{a.title}</div>

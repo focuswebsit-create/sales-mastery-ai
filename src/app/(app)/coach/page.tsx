@@ -3,7 +3,7 @@ import { Sparkles, MessagesSquare, ShieldQuestion, ClipboardCheck, PenLine, Targ
 import { requireUser, asUser } from "@/lib/auth";
 import { coachData } from "@/lib/coach";
 import { personaById } from "@/lib/sim/personas";
-import { PageHeader, Panel, PanelHeader, LinkButton, Progress, Empty, colorOf } from "@/components/ui";
+import { PageHeader, Panel, PanelHeader, LinkButton, Progress, Empty, inkOf, Num } from "@/components/ui";
 import { SkillRadar, TrendChart } from "@/components/charts";
 
 export const metadata = { title: "המאמן שלי" };
@@ -30,7 +30,7 @@ export default async function CoachPage() {
         </div>
       </Panel>
 
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Panel>
           <PanelHeader title="תוכנית האימון של היום" />
           <ul className="px-5 pb-5 space-y-3">
@@ -50,11 +50,11 @@ export default async function CoachPage() {
           <PanelHeader title="יעד שבועי" />
           <div className="px-5 pb-5 space-y-5">
             <div>
-              <div className="flex justify-between text-[15px]"><span className="flex items-center gap-2"><Target size={16} />סימולציות השבוע</span><span className="num font-semibold">{c.sessionsThisWeek} / {c.plan.weeklyGoal.sessions}</span></div>
+              <div className="flex justify-between text-[15px]"><span className="flex items-center gap-2"><Target size={16} />סימולציות השבוע</span><Num className="font-semibold">{c.sessionsThisWeek}/{c.plan.weeklyGoal.sessions}</Num></div>
               <Progress value={weekPct} tone={weekPct >= 100 ? "high" : "primary"} className="mt-2" label="סימולציות השבוע" />
             </div>
             <div>
-              <div className="flex justify-between text-[15px]"><span>ממוצע יעד</span><span className="num font-semibold">{c.avgScore ?? "—"} / {c.plan.weeklyGoal.score}</span></div>
+              <div className="flex justify-between text-[15px]"><span>ממוצע יעד</span><span className="font-semibold"><Num>{c.avgScore ?? "—"}</Num> מתוך יעד <Num>{c.plan.weeklyGoal.score}</Num></span></div>
               <Progress value={c.avgScore ? (c.avgScore / c.plan.weeklyGoal.score) * 100 : 0} tone={c.avgScore && c.avgScore >= c.plan.weeklyGoal.score ? "high" : "mid"} className="mt-2" label="ממוצע מול יעד" />
             </div>
           </div>
@@ -68,7 +68,7 @@ export default async function CoachPage() {
           {c.averages.length > 0 && (
             <ul className="px-5 pb-5 grid grid-cols-2 gap-x-6 gap-y-2 text-[14px]">
               {c.averages.map((a) => (
-                <li key={a.key} className="flex justify-between"><span>{a.label}</span><span className="num font-semibold" style={{ color: colorOf(a.avg) }}>{a.avg}</span></li>
+                <li key={a.key} className="flex justify-between"><span>{a.label}</span><span className="num font-semibold" style={{ color: inkOf(a.avg) }}>{a.avg}</span></li>
               ))}
             </ul>
           )}
@@ -89,9 +89,9 @@ export default async function CoachPage() {
 function Item({ icon, title, body, action, done }: { icon: React.ReactNode; title: string; body: string; action?: React.ReactNode; done?: boolean }) {
   return (
     <li className="flex gap-3 items-start">
-      <span className={`w-9 h-9 shrink-0 rounded-[10px] grid place-items-center ${done ? "bg-sig-high-soft text-sig-high" : "bg-surface-2 text-muted"}`} aria-hidden>{icon}</span>
+      <span className={`w-9 h-9 shrink-0 rounded-[10px] grid place-items-center ${done ? "bg-sig-high-soft text-sig-high-ink" : "bg-surface-2 text-muted"}`} aria-hidden>{icon}</span>
       <div className="flex-1 min-w-0">
-        <div className="font-semibold">{title}{done && <span className="text-sig-high text-[13px] font-semibold ms-2">הושלם היום</span>}</div>
+        <div className="font-semibold">{title}{done && <span className="text-sig-high-ink text-[13px] font-semibold ms-2">הושלם היום</span>}</div>
         <p className="text-[14px] text-muted">{body}</p>
       </div>
       {action}
