@@ -30,7 +30,7 @@ async function createDriver(): Promise<Driver> {
   const url = process.env.DATABASE_URL;
   if (url) {
     const postgres = (await import("postgres")).default;
-    const sql = postgres(url, { max: 5, prepare: false, idle_timeout: 20 });
+    const sql = postgres(url, { max: 3, prepare: false, idle_timeout: 20, connect_timeout: 15 });
     type Unsafe = { unsafe: (t: string, p?: never[]) => Promise<unknown> };
     const wrap = (s: Unsafe): Query =>
       (async (text: string, params: unknown[] = []) => (await s.unsafe(text, params as never[])) as unknown) as Query;
@@ -61,6 +61,9 @@ async function init(): Promise<Driver> {
     await d.transaction(async (q) => {
       for (const stmt of splitSql(schema)) await q(stmt);
     });
+    const { ensureSeed } = await import("./seed");
+    await ensureSeed(d.query);
+  } else if (process.env.SEED_ON_START === "1") {
     const { ensureSeed } = await import("./seed");
     await ensureSeed(d.query);
   }
@@ -107,7 +110,7 @@ export async function sys<T = Row>(text: string, params: unknown[] = []): Promis
   return (await driver()).query<T>(text, params);
 }
 
-/** Run queries as the tenant: RLS enforced via the app_user role and per-transaction settings. */
+/** Run queries as the tenant: RLS enforced via the smai_rls role and per-transaction settings. */
 export async function tenant<T>(ctx: TenantCtx, fn: (q: Query) => Promise<T>): Promise<T> {
   const d = await driver();
   return d.transaction(async (q) => {
@@ -115,7 +118,7 @@ export async function tenant<T>(ctx: TenantCtx, fn: (q: Query) => Promise<T>): P
       "select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true), set_config('app.is_super', $3, true)",
       [ctx.orgId ?? "", ctx.userId, ctx.isSuper ? "true" : "false"],
     );
-    await q("set local role app_user");
+    await q("set local role smai_rls");
     return fn(q);
   });
 }

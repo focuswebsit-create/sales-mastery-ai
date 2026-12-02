@@ -1,11 +1,11 @@
 -- Sales Mastery AI — multi-tenant schema with Row Level Security.
 -- Tenant context is set per transaction:  set_config('app.org_id', ..., true),
 -- set_config('app.user_id', ..., true), set_config('app.is_super', 'true'|'false', true)
--- and the transaction switches to the non-privileged role "app_user".
+-- and the transaction switches to the non-privileged role "smai_rls".
 
 do $$ begin
-  if not exists (select 1 from pg_roles where rolname = 'app_user') then
-    create role app_user nologin;
+  if not exists (select 1 from pg_roles where rolname = 'smai_rls') then
+    create role smai_rls nologin;
   end if;
 end $$;
 
@@ -221,7 +221,7 @@ create table if not exists usage_counters (
   primary key (user_id, day)
 );
 
--- System-only table (no grant to app_user): shared login/registration rate limiting
+-- System-only table (no grant to smai_rls): shared login/registration rate limiting
 create table if not exists auth_attempts (
   id bigserial primary key,
   key text not null,
@@ -249,29 +249,30 @@ begin
     execute format('alter table %I enable row level security', t);
     execute format('drop policy if exists tenant_isolation on %I', t);
     execute format('create policy tenant_isolation on %I using (app_is_super() or org_id = app_org()) with check (app_is_super() or org_id = app_org())', t);
-    execute format('grant select, insert, update, delete on %I to app_user', t);
+    execute format('grant select, insert, update, delete on %I to smai_rls', t);
   end loop;
 end $$;
 
 alter table organizations enable row level security;
 drop policy if exists org_isolation on organizations;
 create policy org_isolation on organizations using (app_is_super() or id = app_org()) with check (app_is_super() or id = app_org());
-grant select, update on organizations to app_user;
+grant select, update on organizations to smai_rls;
 
 alter table users enable row level security;
 drop policy if exists user_isolation on users;
 create policy user_isolation on users using (app_is_super() or org_id = app_org()) with check (app_is_super() or org_id = app_org());
-revoke update on users from app_user;
-grant select, insert on users to app_user;
--- app_user may only update non-credential columns; email, password_hash and org_id are changed only by privileged code
-grant update (team_id, role, is_active, xp, streak, last_active_date, name) on users to app_user;
+revoke update on users from smai_rls;
+grant select, insert on users to smai_rls;
+-- smai_rls may only update non-credential columns; email, password_hash and org_id are changed only by privileged code
+grant update (team_id, role, is_active, xp, streak, last_active_date, name) on users to smai_rls;
 
 alter table quizzes enable row level security;
 drop policy if exists quiz_read on quizzes;
 drop policy if exists quiz_write on quizzes;
 create policy quiz_read on quizzes for select using (org_id is null or app_is_super() or org_id = app_org());
 create policy quiz_write on quizzes for all using (app_is_super() or org_id = app_org()) with check (app_is_super() or org_id = app_org());
-grant select, insert, update, delete on quizzes to app_user;
+grant select, insert, update, delete on quizzes to smai_rls;
 
-grant usage on sequence audit_log_id_seq to app_user;
-grant execute on function app_org(), app_uid(), app_is_super() to app_user;
+grant usage on sequence audit_log_id_seq to smai_rls;
+grant execute on function app_org(), app_uid(), app_is_super() to smai_rls;
+do $$ begin execute format('grant usage on schema %I to smai_rls', current_schema()); end $$;

@@ -9,6 +9,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "postgres"],
+  outputFileTracingIncludes: { "/**": ["./db/schema.sql"] },
   turbopack: {
     rules: {
       "*.css": {
