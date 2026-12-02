@@ -30,7 +30,16 @@ async function createDriver(): Promise<Driver> {
   const url = process.env.DATABASE_URL;
   if (url) {
     const postgres = (await import("postgres")).default;
-    const sql = postgres(url, { max: 3, prepare: false, idle_timeout: 20, connect_timeout: 15 });
+    // The app passes JSON columns as already-serialized strings (PGlite-compatible).
+    // postgres.js would JSON.stringify them again for json/jsonb params, storing a JSON *string* scalar.
+    const passJson = (x: unknown) => (typeof x === "string" ? x : JSON.stringify(x));
+    const sql = postgres(url, {
+      max: Number(process.env.DB_POOL_MAX || 3), prepare: false, idle_timeout: 20, connect_timeout: 15,
+      types: {
+        json: { to: 114, from: [114], serialize: passJson, parse: (x: string) => JSON.parse(x) },
+        jsonb: { to: 3802, from: [3802], serialize: passJson, parse: (x: string) => JSON.parse(x) },
+      },
+    });
     type Unsafe = { unsafe: (t: string, p?: never[]) => Promise<unknown> };
     const wrap = (s: Unsafe): Query =>
       (async (text: string, params: unknown[] = []) => (await s.unsafe(text, params as never[])) as unknown) as Query;

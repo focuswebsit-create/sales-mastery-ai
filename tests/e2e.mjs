@@ -265,7 +265,7 @@ await step("register new company", async () => {
 await step("super admin sees all orgs", async () => {
   const { page: sp } = await newPage();
   await login(sp, "super@salesmastery.demo", process.env.SUPER_PASS || "Super1234!");
-  await sp.getByText("חברות במערכת").waitFor();
+  await sp.getByRole("heading", { name: "חברות במערכת" }).waitFor();
   return (await sp.locator("tbody tr").count()) + " orgs";
 });
 
