@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 import fs from "node:fs";
 
 const BASE = process.argv[2] || "http://localhost:3200";
-const SHOTS = "/tmp/shots";
+const SHOTS = process.env.SHOTS_DIR || "/tmp/shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 const results = [];
 const consoleErrors = [];
@@ -11,7 +11,7 @@ const ok = (name, detail = "") => { results.push({ name, ok: true, detail }); co
 const fail = (name, e) => { results.push({ name, ok: false, detail: String(e?.message ?? e).slice(0, 300) }); console.log("FAIL", name, String(e?.message ?? e).slice(0, 300)); };
 async function step(name, fn) { try { const d = await fn(); ok(name, d ?? ""); } catch (e) { fail(name, e); } }
 
-const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const browser = await chromium.launch({ ...(process.env.CHROME_PATH !== "bundled" ? { executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome" } : {}), args: ["--no-sandbox"] });
 
 async function newPage(viewport = { width: 1366, height: 900 }, dark = false) {
   const ctx = await browser.newContext({ viewport, locale: "he-IL", colorScheme: dark ? "dark" : "light" });
@@ -264,7 +264,7 @@ await step("register new company", async () => {
 });
 await step("super admin sees all orgs", async () => {
   const { page: sp } = await newPage();
-  await login(sp, "super@salesmastery.demo", "Super1234!");
+  await login(sp, "super@salesmastery.demo", process.env.SUPER_PASS || "Super1234!");
   await sp.getByText("חברות במערכת").waitFor();
   return (await sp.locator("tbody tr").count()) + " orgs";
 });
