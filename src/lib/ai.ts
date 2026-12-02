@@ -105,22 +105,29 @@ ${GUARD}`;
   }
 }
 
-/** Generic JSON generation (scripts, coaching text). Returns null when AI unavailable. */
+/**
+ * Structured generation via a forced tool call: the API returns the tool input as parsed JSON,
+ * validated against `schema`, so Hebrew quotes or prose around the JSON cannot break parsing.
+ * Returns null when AI is unavailable, over the limit, or the call fails (callers fall back).
+ */
 export async function aiJson<T>(
   q: Query, ids: { orgId: string; userId: string }, system: string, user: string, maxTokens = 2000,
+  schema: Record<string, unknown> = { type: "object" },
 ): Promise<T | null> {
   if (!aiEnabled()) return null;
   if (!(await withinLimit(q, ids.orgId, ids.userId))) return null;
   try {
     const res = await anthropic().messages.create({
       model: AI_MODEL, max_tokens: maxTokens,
-      system: system + "\n" + GUARD + "\nהחזר JSON תקין בלבד, בלי טקסט נוסף.",
+      system: system + "\n" + GUARD + "\nהחזר את התוצאה דרך הכלי submit_result בלבד.",
+      tools: [{ name: "submit_result", description: "Return the structured result", input_schema: schema as never }],
+      tool_choice: { type: "tool", name: "submit_result" },
       messages: [{ role: "user", content: `<rep_message>${sanitizeUserText(user)}</rep_message>` }],
     });
     await track(q, ids.orgId, ids.userId, res.usage.input_tokens, res.usage.output_tokens);
-    const text = res.content.map((c) => (c.type === "text" ? c.text : "")).join("");
-    const m = text.match(/\{[\s\S]*\}/);
-    return m ? (JSON.parse(m[0]) as T) : null;
+    if (res.stop_reason === "max_tokens") { console.error("AI error: output truncated (max_tokens)"); return null; }
+    const block = res.content.find((c) => c.type === "tool_use");
+    return block && block.type === "tool_use" ? (block.input as T) : null;
   } catch (e) {
     console.error("AI error", e);
     return null;

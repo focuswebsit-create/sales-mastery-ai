@@ -31,8 +31,12 @@ export async function evaluateObjection(objectionId: string, answerRaw: string):
       q, { orgId: s.orgId!, userId: s.userId },
       `אתה מאמן מכירות ישראלי בכיר. הערך תשובה של איש מכירות להתנגדות הלקוח "${o.text}".
 תשובה מומלצת לייחוס: "${o.recommended}". קריטריונים: הכרה ברגש, שאלת בירור, ערך מותאם, שקיפות, צעד הבא, ללא לחץ או הטעיה.
-החזר {"score": 0-100, "good": [עד 3 נקודות], "improve": [עד 3 נקודות]} בעברית.`,
-      answer, 600,
+החזר ציון 0-100, עד 3 נקודות חוזק ועד 3 נקודות לשיפור, בעברית.`,
+      answer, 800,
+      { type: "object", required: ["score", "good", "improve"], properties: {
+        score: { type: "integer", minimum: 0, maximum: 100 },
+        good: { type: "array", items: { type: "string" }, maxItems: 3 },
+        improve: { type: "array", items: { type: "string" }, maxItems: 3 } } },
     );
     if (ai && typeof ai.score === "number") {
       score = Math.max(0, Math.min(100, Math.round(ai.score)));
