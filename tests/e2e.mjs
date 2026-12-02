@@ -168,7 +168,12 @@ for (const [path, text, shot] of [["/coach", "תוכנית האימון של ה�
 }
 await step("rep cannot access /admin (redirect)", async () => { await page.goto(`${BASE}/admin`); await page.waitForURL(/dashboard/); });
 await step("rep cannot export CSV", async () => { const r = await page.request.get(`${BASE}/api/export`); if (r.status() !== 403) throw new Error(`status ${r.status()}`); });
-await step("dashboard reflects activity (XP > 0)", async () => { await page.goto(`${BASE}/dashboard`); const t = await page.locator("main").innerText(); if (!/סימולציות אחרונות/.test(t)) throw new Error("no recent"); });
+await step("dashboard reflects activity (persisted)", async () => {
+  await page.goto(`${BASE}/dashboard`); await page.getByText("סימולציות אחרונות").waitFor();
+  const n = await page.locator("a[href^='/simulator/']").count();
+  if (n < 1) throw new Error("no persisted simulations on dashboard");
+  return `${n} recent simulations`;
+});
 
 // ---------------- Manager flows ----------------
 const { page: mp } = await newPage();
