@@ -90,7 +90,7 @@ await step("objection detail + practice evaluation", async () => {
   await page.getByText("מה עשוי להסתתר מאחוריה").waitFor();
   await page.fill("#answer", "מבין לגמרי, זה הגיוני שזה נראה יקר. מה הכי חשוב לך לקבל בעסקה? בוא נבדוק מה כלול ואיזה ערך זה נותן לך בפועל, ונקבע פגישה קצרה.");
   await page.getByRole("button", { name: "הערכת התשובה" }).click();
-  await page.getByText("מה עבד").waitFor({ timeout: 15000 });
+  await page.getByText("מה עבד").waitFor({ timeout: 60000 });
   await page.screenshot({ path: `${SHOTS}/07-objection-detail.png`, fullPage: true });
 });
 await step("objection 'practice vs AI' opens simulator with objection", async () => {

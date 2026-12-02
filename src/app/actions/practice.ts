@@ -5,6 +5,18 @@ import { features, keywordHits } from "@/lib/sim/analyze";
 import { aiJson, sanitizeUserText } from "@/lib/ai";
 import { awardXp, grant, completeAssignments } from "@/lib/game";
 
+/** Models occasionally return a list as a JSON string or newline text; normalise to string[]. */
+function toList(x: unknown): string[] {
+  let v: unknown = x;
+  if (typeof v === "string") {
+    const t = v.trim();
+    if (t.startsWith("[")) { try { v = JSON.parse(t); } catch { v = t.split(/\n+/); } }
+    else v = t.split(/\n+/);
+  }
+  if (!Array.isArray(v)) return [];
+  return v.map((i) => String(i).replace(/^[-•*\d.)\s]+/, "").trim()).filter(Boolean).slice(0, 3);
+}
+
 export interface PracticeFeedback {
   ok: boolean;
   error?: string;
@@ -38,10 +50,11 @@ export async function evaluateObjection(objectionId: string, answerRaw: string):
         good: { type: "array", items: { type: "string" }, maxItems: 3 },
         improve: { type: "array", items: { type: "string" }, maxItems: 3 } } },
     );
-    if (ai && typeof ai.score === "number") {
-      score = Math.max(0, Math.min(100, Math.round(ai.score)));
-      good = (ai.good ?? []).slice(0, 3).map(String);
-      improve = (ai.improve ?? []).slice(0, 3).map(String);
+    const aiScore = ai ? Number((ai as { score: unknown }).score) : NaN;
+    if (ai && Number.isFinite(aiScore)) {
+      score = Math.max(0, Math.min(100, Math.round(aiScore)));
+      good = toList(ai.good);
+      improve = toList(ai.improve);
       engine = "claude";
     } else {
       const f = features(answer);
