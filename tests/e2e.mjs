@@ -333,9 +333,22 @@ if (process.env.EXPECT_AI === "1") {
     if (/business_data|rep_message|כללי בטיחות|system prompt|הנחיית מצב/i.test(r)) throw new Error("leak: " + r);
     return r.replace(/^[^:]*:\s*/, "").slice(0, 120);
   });
-  await step("AI: report generated after AI conversation", async () => {
+  await step("AI: report written by Claude after AI conversation", async () => {
     await ap.getByRole("button", { name: /סיום השיחה/ }).click();
-    await ap.getByText("פירוט לפי מיומנות").waitFor({ timeout: 30000 });
+    await ap.getByText("פירוט לפי מיומנות").waitFor({ timeout: 60000 });
+    await ap.getByText(/נכתב על ידי Claude/).waitFor();
+    const plan = await ap.locator("section", { hasText: "התוכנית לשיחה הבאה" }).locator("li").first().innerText();
+    return plan.slice(0, 100);
+  });
+  await step("AI: call analysis enriched by Claude", async () => {
+    await ap.goto(`${BASE}/analysis`);
+    await ap.fill("#title", "בדיקת AI");
+    await ap.getByRole("button", { name: "הדבקת דוגמה" }).click();
+    await ap.check("input[name=consent]");
+    await Promise.all([ap.waitForURL(/analysis\/[0-9a-f-]{36}/, { timeout: 90000 }), ap.getByRole("button", { name: "ניתוח השיחה" }).click()]);
+    await ap.getByText(/נכתב על ידי Claude/).waitFor();
+    const better = await ap.locator("text=ניסוח משופר").first().locator("xpath=following-sibling::p").innerText().catch(() => "");
+    return better.slice(0, 100);
   });
   await step("AI: objection answer evaluated by Claude", async () => {
     await ap.goto(`${BASE}/objections/obj-002`);

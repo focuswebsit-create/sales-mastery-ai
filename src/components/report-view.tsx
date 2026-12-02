@@ -77,7 +77,7 @@ export function ReportView({ report, extraTop }: { report: Report; extraTop?: Re
 
       {report.weak.length > 0 && (
         <Panel>
-          <PanelHeader title="משפטים לשיפור" sub="מה נאמר, למה זה חלש, ואיך אפשר לנסח אחרת" />
+          <PanelHeader title="משפטים לשיפור" sub={report.engine.startsWith("claude") ? "ניתוח של Claude: מה נאמר, למה זה חלש, ואיך אפשר לנסח אחרת" : "מה נאמר, למה זה חלש, ואיך אפשר לנסח אחרת"} />
           <ul className="divide-y divide-line">
             {report.weak.map((w, i) => (
               <li key={i} className="px-5 py-4 grid grid-cols-1 md:grid-cols-2 gap-3">

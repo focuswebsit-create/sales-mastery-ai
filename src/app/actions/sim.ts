@@ -6,6 +6,7 @@ import { OBJECTIONS, objectionById } from "@/content";
 import { initialState, openingLine, step, type SimState, type Turn } from "@/lib/sim/engine";
 import { personaById, DEFAULT_PRODUCT, INDUSTRY_LABEL } from "@/lib/sim/personas";
 import { scoreConversation } from "@/lib/sim/scoring";
+import { enrichReport } from "@/lib/ai-report";
 import { aiCustomerReply, aiEnabled, sanitizeUserText, MAX_INPUT_CHARS } from "@/lib/ai";
 import { awardXp, grant, completeAssignments } from "@/lib/game";
 
@@ -108,8 +109,8 @@ export async function endSimulation(simId: string) {
   const s = await requireUser();
   if (!UUID.test(String(simId))) redirect("/simulator");
   await asUser(s, async (q) => {
-    const sim = (await q<{ id: string; persona: string; difficulty: number; status: string; transcript: Turn[]; state: SimState; engine: string; objection_id: string | null }>(
-      "select id, persona, difficulty, status, transcript, state, engine, objection_id from simulations where id = $1 and user_id = $2 for update", [simId, s.userId],
+    const sim = (await q<{ id: string; persona: string; difficulty: number; industry: string; product: string; status: string; transcript: Turn[]; state: SimState; engine: string; objection_id: string | null }>(
+      "select id, persona, difficulty, industry, product, status, transcript, state, engine, objection_id from simulations where id = $1 and user_id = $2 for update", [simId, s.userId],
     ))[0];
     if (!sim || sim.status !== "active") return;
     const repTurns = sim.transcript.filter((t) => t.speaker === "rep").length;
@@ -117,7 +118,9 @@ export async function endSimulation(simId: string) {
       await q("update simulations set status = 'abandoned', ended_at = now() where id = $1", [sim.id]);
       return;
     }
-    const report = scoreConversation(sim.transcript, sim.state, sim.engine === "claude" ? "claude+heuristic" : "demo");
+    const base = scoreConversation(sim.transcript, sim.state, sim.engine === "claude" ? "claude+heuristic" : "demo");
+    const report = await enrichReport(q, { orgId: s.orgId!, userId: s.userId }, base, sim.transcript,
+      `סימולציה: לקוח מסוג ${personaById(sim.persona).label}, דרגת קושי ${sim.difficulty}, ענף ${INDUSTRY_LABEL[sim.industry] ?? sim.industry}, מוצר: ${sim.product}.`);
     await q("update simulations set status = 'completed', score = $2, report = $3, ended_at = now() where id = $1", [sim.id, report.overall, JSON.stringify(report)]);
     const orgId = s.orgId!;
     await awardXp(q, orgId, s.userId, 10 + Math.round(report.overall / 2) + (sim.state.outcome === "won" ? 15 : 0), "סימולציה");
